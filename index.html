@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TeacherFlow VERSION 6.3 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
+  <title>TeacherFlow VERSION 6.4 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap');
@@ -82,7 +82,7 @@
     <div class="w-full max-w-sm text-center space-y-4 p-8 rounded-3xl bg-white shadow-lg">
       <div class="text-5xl">🍎</div>
       <h1 class="text-xl font-bold">TeacherFlow</h1>
-      <p class="text-xs" style="color:#8a7b6a;">VERSION 6.3 · 로그인한 나만 볼 수 있어요</p>
+      <p class="text-xs" style="color:#8a7b6a;">VERSION 6.4 · 로그인한 나만 볼 수 있어요</p>
       <p id="gateMsg" class="text-sm">로그인 상태를 확인하는 중…</p>
       <div id="gateForm" class="hidden space-y-2 text-left">
         <input id="gateEmail" type="email" autocomplete="username" placeholder="이메일" class="w-full p-3 rounded-xl border text-sm" style="border-color:#e2d6c4;" onkeydown="if(event.key==='Enter')document.getElementById('gatePw').focus()" />
@@ -123,7 +123,7 @@
 
       <!-- 버전 표시 -->
       <div class="flex items-center gap-1 p-1.5 rounded-full theme-subtle">
-        <span class="px-3.5 py-1.5 rounded-full text-xs font-bold" style="background:#c46d49;color:#fff;">VERSION 6.3</span>
+        <span class="px-3.5 py-1.5 rounded-full text-xs font-bold" style="background:#c46d49;color:#fff;">VERSION 6.4</span>
       </div>
       <div id="authBox" class="flex items-center gap-1.5 text-xs"></div>
     </div>
@@ -136,7 +136,7 @@
       </button>
 
       <button type="button" onclick="openDutyModal()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer">
-        <span>🚩</span>
+        <span>🎒</span>
         <span>업무(당직, 등교, 급식)</span>
       </button>
 
@@ -246,7 +246,7 @@
             + 일정만들기
           </button>
           <button type="button" onclick="openDutyModal()" class="text-xs font-bold text-accent hover:underline cursor-pointer">
-            🚩 업무(당직, 등교, 급식) →
+            🎒 업무(당직, 등교, 급식) →
           </button>
           <button type="button" onclick="openTimetableModal()" class="text-xs font-bold text-accent hover:underline cursor-pointer">
             🗓️ 수업 시간표 →
@@ -276,7 +276,7 @@
           <select id="filterMode" onchange="renderAll()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-subtle cursor-pointer">
             <option value="all">🌈 전체 흐름 보기</option>
             <option value="class">📘 고정 수업만</option>
-            <option value="duty">🚩 업무만</option>
+            <option value="duty">🐣 업무만</option>
             <option value="routine">🌅 일과·행사만</option>
             <option value="task">🌱 할 일만</option>
           </select>
@@ -359,7 +359,7 @@
         <label class="block text-xs font-bold mb-1">일정 유형</label>
         <select id="newKind" onchange="autoEmojiByKind()" class="w-full p-2.5 rounded-xl theme-subtle text-sm">
           <option value="routine">🌅 일과 블록 (등교/조례/정리)</option>
-          <option value="duty">🚩 업무 항목</option>
+          <option value="duty">🐣 업무 항목</option>
           <option value="event">🤝 협의회 / 학교 행사</option>
           <option value="task">🌱 일반 할 일 / 업무</option>
           <option value="class">📘 보강 / 추가 수업</option>
@@ -490,13 +490,17 @@
   <div id="dutyFormModal" class="hidden fixed inset-0 z-[60] bg-black/45 flex items-center justify-center p-3">
     <div class="theme-card w-full max-w-md max-h-[92vh] overflow-y-auto p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 id="dutyFormTitle" class="text-lg font-bold font-display-theme">업무 등록</h3>
+        <h3 id="dutyFormTitle" class="text-lg font-bold font-display-theme">🐣 업무 등록</h3>
         <button type="button" onclick="closeDutyForm()" class="px-2.5 py-1 rounded-xl text-xs font-bold theme-subtle cursor-pointer">✕</button>
       </div>
       <div>
-        <label class="block text-xs font-bold mb-1">업무</label>
-        <input id="dutyTypeInput" list="dutyTypeList" type="text" placeholder="당직, 등교지도, 급식지도 또는 직접 입력" onchange="syncDutyTime()" class="w-full p-2.5 rounded-xl theme-subtle text-sm" />
-        <datalist id="dutyTypeList"></datalist>
+        <label class="block text-xs font-bold mb-1">업무 고르기</label>
+        <div id="dutyTypeCards" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        <div id="dutyNewTypeBox" class="hidden mt-2 p-3 rounded-2xl theme-subtle space-y-2">
+          <input id="dutyNewName" type="text" placeholder="새 업무 이름 (예: 방과후 지도)" class="w-full p-2.5 rounded-xl bg-white text-sm border" style="border-color: var(--border-soft);" />
+          <div class="text-[11px] font-bold">아이콘 고르기</div>
+          <div id="dutyEmojiPicks" class="flex flex-wrap gap-1"></div>
+        </div>
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div><label class="block text-xs font-bold mb-1">시작 시각</label><input id="dutyStartInput" type="time" value="08:00" class="w-full p-2 rounded-xl theme-subtle text-sm" /></div>
@@ -509,8 +513,8 @@
       <div>
         <label class="block text-xs font-bold mb-1">등록 방식</label>
         <div class="flex gap-2">
-          <button type="button" id="dutyModeDate" onclick="setDutyMode('date')" class="flex-1 py-2 rounded-xl text-xs font-bold border cursor-pointer">📅 날짜 지정</button>
-          <button type="button" id="dutyModeRepeat" onclick="setDutyMode('repeat')" class="flex-1 py-2 rounded-xl text-xs font-bold border cursor-pointer">🔁 매주 반복</button>
+          <button type="button" id="dutyModeDate" onclick="setDutyMode('date')" class="flex-1 py-2 rounded-xl text-xs font-bold border cursor-pointer">🌸 날짜 지정</button>
+          <button type="button" id="dutyModeRepeat" onclick="setDutyMode('repeat')" class="flex-1 py-2 rounded-xl text-xs font-bold border cursor-pointer">🌼 매주 반복</button>
         </div>
       </div>
       <div id="dutyDateSection" class="space-y-2">
@@ -526,6 +530,7 @@
         </div>
         <p class="text-[10px]" style="color: var(--text-muted);">선택한 요일마다 자동으로 반복돼요. 쉬는 날은 시간 흐름에서 <b>이 날 제외</b>를 누르세요.</p>
       </div>
+      <label class="flex items-start gap-2 text-xs font-bold p-2.5 rounded-xl theme-subtle cursor-pointer"><input id="dutySavePreset" type="checkbox" checked class="mt-0.5" /><span>⏰ 이 시간·구역을 이 업무의 기본값으로 저장 <span class="font-normal" style="color: var(--text-muted);">(다음에 고르면 자동으로 채워져요)</span></span></label>
       <div class="flex items-center justify-between gap-2 pt-1">
         <button type="button" id="dutyDeleteBtn" onclick="deleteDutyFromForm()" class="hidden px-3 py-2 rounded-xl text-xs font-bold theme-subtle cursor-pointer text-rose-700">🗑️ 삭제</button>
         <div class="flex gap-2 ml-auto">
@@ -555,6 +560,13 @@
       { id: "rb_4", title: "교직원협의회", start: "16:40", end: "17:20", emoji: "🤝", kind: "event" },
       { id: "rb_5", title: "하교 후 정리 및 퇴근 준비", start: "17:20", end: "18:00", emoji: "🧹", kind: "routine" }
     ];
+    const DEFAULT_DUTY_TYPES = [
+      { id: "dt_night", name: "당직", emoji: "🌙", start: "17:00", end: "18:00", note: "" },
+      { id: "dt_morning", name: "등교맞이", emoji: "🎒", start: "07:50", end: "08:20", note: "" },
+      { id: "dt_lunch", name: "급식지도", emoji: "🍚", start: "12:50", end: "13:30", note: "" }
+    ];
+    const CUTE_EMOJIS = ["🌟", "🐣", "🐥", "🐰", "🐻", "🦊", "🐼", "🐱", "🐶", "🌸", "🌼", "🍀", "🌈", "☁️", "🍎", "🍓", "🧸", "🎀", "🎈", "📚", "✏️", "🏫", "🚸", "🧹", "☕", "🥕", "🍪", "🎵"];
+    const TYPE_BG = ["#ffe9d6", "#e4f1ff", "#e7f6df", "#fde7f3", "#fff4c9", "#ece6ff"];
     const EMOJI_CHOICES = ["🌅", "🚩", "🍽️", "🤝", "🧹", "📘", "🎨", "🏺", "☕", "📋"];
     const ALARM_STEPS = [0, 5, 10, 15];
 
@@ -566,6 +578,7 @@
       timetable: {},
       classMemos: {},
       scheduledDuties: [],
+      dutyTypes: DEFAULT_DUTY_TYPES.map((t) => ({ ...t })),
       days: {}
     };
     let chosenEmoji = "🌅";
@@ -637,6 +650,7 @@
             timetable: parsed.timetable || {},
             classMemos: parsed.classMemos || {},
             scheduledDuties: Array.isArray(parsed.scheduledDuties) ? parsed.scheduledDuties : [],
+            dutyTypes: Array.isArray(parsed.dutyTypes) && parsed.dutyTypes.length ? parsed.dutyTypes : DEFAULT_DUTY_TYPES.map((t) => ({ ...t })),
             days: parsed.days || {}
           };
         }
@@ -686,7 +700,14 @@
     }
 
     const WD = ["일", "월", "화", "수", "목", "금", "토"];
-    function dutyEmoji(t) { t = t || ""; return t.includes("급식") ? "🍽️" : t.includes("당직") ? "🌙" : "🚩"; }
+    function dutyTypes() { return state.dutyTypes && state.dutyTypes.length ? state.dutyTypes : (state.dutyTypes = DEFAULT_DUTY_TYPES.map((t) => ({ ...t }))); }
+    function typeBg(name) { const i = dutyTypes().findIndex((t) => t.name === name); return TYPE_BG[(i < 0 ? 0 : i) % TYPE_BG.length]; }
+    function dutyEmoji(t) {
+      t = t || "";
+      const f = (state.dutyTypes || []).find((x) => x.name === t);
+      if (f && f.emoji) return f.emoji;
+      return t.includes("급식") ? "🍚" : t.includes("당직") ? "🌙" : t.includes("등교") ? "🎒" : "📌";
+    }
     function dutyOccursOn(d, dateStr) {
       if (d.weekdays) {
         const w = WD[new Date(dateStr + "T00:00:00").getDay()];
@@ -885,7 +906,7 @@
         };
         const badgeLabel = {
           class: "📘 고정 수업",
-          duty: "🚩 업무",
+          duty: "🐣 업무",
           routine: "🌅 일과 블록",
           event: "🤝 협의회·행사",
           task: "🌱 할 일"
@@ -1532,7 +1553,6 @@
 
     // ───────── 업무(당직, 등교, 급식) ─────────
     let dutyEdit = false;
-    let dutyForm = { id: null, mode: "date", dates: [], days: new Set() };
 
     function openDutyModal() { dutyEdit = false; renderDutyModal(); document.getElementById("dutyModal").classList.remove("hidden"); }
     function closeDutyModal() { document.getElementById("dutyModal").classList.add("hidden"); }
@@ -1540,48 +1560,61 @@
 
     function renderDutyModal() {
       const E = escapeHtmlText, btn = "px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer";
-      document.getElementById("dutyTitle").textContent = dutyEdit ? "✏️ 업무 등록·수정" : "🚩 업무(당직, 등교, 급식)";
-      document.getElementById("dutyDesc").textContent = dutyEdit ? "＋ 업무 추가를 누르거나 업무의 ✏️를 눌러 수정하세요. 날짜를 지정하거나 매주 반복으로 등록할 수 있어요." : "등록한 업무가 날짜에 맞춰 시간 흐름에 자동으로 나타나요.";
+      document.getElementById("dutyTitle").textContent = dutyEdit ? "🌈 업무 등록·수정" : "🐣 업무(당직, 등교, 급식)";
+      document.getElementById("dutyDesc").textContent = dutyEdit ? "＋ 업무 추가를 누르거나 ✏️ 수정을 눌러 날짜·시간을 정해 두세요. 한 번 정한 시간은 다음에도 자동으로 채워져요." : "등록한 업무가 날짜에 맞춰 시간 흐름에 자동으로 나타나요.";
       document.getElementById("dutyHeaderBtns").innerHTML = dutyEdit
         ? `<button type="button" onclick="openDutyForm()" class="${btn} btn-accent">＋ 업무 추가</button><button type="button" onclick="setDutyEdit(false)" class="${btn} theme-subtle">← 업무 보기</button><button type="button" onclick="closeDutyModal()" class="${btn} theme-subtle">닫기 ✕</button>`
         : `<button type="button" onclick="setDutyEdit(true)" class="${btn} btn-accent text-sm">＋ 등록·수정</button><button type="button" onclick="closeDutyModal()" class="${btn} theme-subtle">닫기 ✕</button>`;
       const all = state.scheduledDuties || [], today = todayISO();
       const repeat = all.filter((d) => d.weekdays);
       const single = all.filter((d) => !d.weekdays).sort((a, b) => a.date.localeCompare(b.date) || toMin(a.start) - toMin(b.start));
-      const row = (d) => `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 p-3 rounded-2xl theme-subtle">
-          <span class="text-xl">${dutyEmoji(d.type)}</span>
-          <div class="flex-1 min-w-[160px]"><div class="font-bold text-sm">${E(d.type)}${d.note ? ` <span class="text-accent">· ${E(d.note)}</span>` : ""}</div>
-            <div class="text-xs" style="color: var(--text-muted);">${E(dutyWhen(d))} · ${d.start}~${d.end}</div></div>
+      const row = (d) => `<div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 p-3 rounded-2xl" style="background:${typeBg(d.type)};">
+          <span class="w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center text-2xl shrink-0">${dutyEmoji(d.type)}</span>
+          <div class="flex-1 min-w-[150px]"><div class="font-bold text-sm">${E(d.type)}${d.note ? ` <span class="text-accent">· ${E(d.note)}</span>` : ""}</div>
+            <div class="text-xs" style="color: var(--text-muted);">${E(dutyWhen(d))} · ⏰ ${d.start}~${d.end}</div></div>
           ${dutyEdit ? `<button type="button" onclick="openDutyForm('${d.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white border cursor-pointer" style="border-color: var(--border-soft);">✏️ 수정</button><button type="button" onclick="deleteDuty('${d.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold text-rose-700 bg-white border cursor-pointer" style="border-color: var(--border-soft);">삭제</button>` : ""}
         </div>`;
       const sec = (title, list) => list.length ? `<div><div class="text-xs font-bold mb-1.5">${title}</div><div class="space-y-1.5">${list.map(row).join("")}</div></div>` : "";
-      const html = sec("🔁 매주 반복 업무", repeat) + sec("📅 날짜 지정 업무 (예정)", single.filter((d) => d.date >= today)) + sec("🕘 지난 업무", single.filter((d) => d.date < today).reverse());
-      document.getElementById("dutyListBox").innerHTML = html || `<div class="text-center text-sm py-6" style="color: var(--text-muted);">등록된 업무가 없어요. 위의 <b>＋ 등록·수정</b> 버튼으로 당직, 등교지도, 급식지도를 등록해 보세요.</div>`;
+      const html = sec("🌼 매주 반복 업무", repeat) + sec("🍀 날짜 지정 업무 (예정)", single.filter((d) => d.date >= today)) + sec("🐾 지난 업무", single.filter((d) => d.date < today).reverse());
+      document.getElementById("dutyListBox").innerHTML = html || `<div class="text-center py-6"><div class="text-5xl mb-2">🐥</div><div class="text-sm" style="color: var(--text-muted);">아직 등록된 업무가 없어요.<br>위의 <b>＋ 등록·수정</b>으로 🌙 당직, 🎒 등교맞이, 🍚 급식지도를 등록해 보세요!</div></div>`;
     }
 
-    function syncDutyTime() {
-      const t = document.getElementById("dutyTypeInput").value.trim();
-      const blk = (state.routineBlocks || []).find((b) => b.title === t);
-      if (blk) { document.getElementById("dutyStartInput").value = blk.start; document.getElementById("dutyEndInput").value = blk.end; }
-    }
+    let dutyForm = { id: null, mode: "date", dates: [], days: new Set(), type: "", emoji: "🌟", isNew: false };
     function openDutyForm(id) {
       const d = id ? state.scheduledDuties.find((x) => x.id === id) : null;
-      dutyForm = { id: d ? d.id : null, mode: d && d.weekdays ? "repeat" : "date", dates: d && !d.weekdays ? [d.date] : (d ? [] : [document.getElementById("selectedDate").value || todayISO()]), days: new Set(d && d.weekdays ? d.weekdays : []) };
-      const names = ["당직", "등교지도", "급식지도"].concat((state.routineBlocks || []).map((b) => b.title));
-      document.getElementById("dutyTypeList").innerHTML = [...new Set(names)].map((n) => `<option value="${escapeHtmlAttr(n)}"></option>`).join("");
-      document.getElementById("dutyFormTitle").textContent = d ? "업무 수정" : "업무 등록";
-      document.getElementById("dutyTypeInput").value = d ? d.type : "";
+      const types = dutyTypes();
+      if (d && !types.find((t) => t.name === d.type)) types.push({ id: "dt_" + Date.now().toString(36), name: d.type, emoji: dutyEmoji(d.type), start: d.start, end: d.end, note: d.note || "" });
+      dutyForm = { id: d ? d.id : null, mode: d && d.weekdays ? "repeat" : "date", dates: d && !d.weekdays ? [d.date] : (d ? [] : [document.getElementById("selectedDate").value || todayISO()]), days: new Set(d && d.weekdays ? d.weekdays : []), type: d ? d.type : "", emoji: "🌟", isNew: false };
+      document.getElementById("dutyFormTitle").textContent = d ? "✏️ 업무 수정" : "🐣 업무 등록";
       document.getElementById("dutyStartInput").value = d ? d.start : "08:00";
       document.getElementById("dutyEndInput").value = d ? d.end : "08:30";
       document.getElementById("dutyNoteInput").value = d ? d.note || "" : "";
+      document.getElementById("dutyNewName").value = "";
       document.getElementById("dutyFrom").value = d && d.from ? d.from : "";
       document.getElementById("dutyUntil").value = d && d.until ? d.until : "";
       document.getElementById("dutyDatePick").value = "";
+      document.getElementById("dutySavePreset").checked = true;
       document.getElementById("dutyDeleteBtn").classList.toggle("hidden", !d);
       renderDutyForm();
       document.getElementById("dutyFormModal").classList.remove("hidden");
     }
     function closeDutyForm() { document.getElementById("dutyFormModal").classList.add("hidden"); }
+    function pickDutyType(id) {
+      const t = dutyTypes().find((x) => x.id === id); if (!t) return;
+      dutyForm.type = t.name; dutyForm.isNew = false;
+      document.getElementById("dutyStartInput").value = t.start; document.getElementById("dutyEndInput").value = t.end;
+      document.getElementById("dutyNoteInput").value = t.note || "";
+      renderDutyForm();
+    }
+    function startNewDutyType() { dutyForm.isNew = true; dutyForm.type = ""; renderDutyForm(); setTimeout(() => document.getElementById("dutyNewName").focus(), 30); }
+    function pickNewEmoji(e) { dutyForm.emoji = e; renderDutyForm(); }
+    function deleteDutyType(id) {
+      const t = dutyTypes().find((x) => x.id === id);
+      if (!t || !confirm(`'${t.name}' 업무 종류를 목록에서 지울까요? (이미 등록한 업무는 그대로 남아요)`)) return;
+      state.dutyTypes = dutyTypes().filter((x) => x.id !== id);
+      if (dutyForm.type === t.name) dutyForm.type = "";
+      persist(); renderDutyForm();
+    }
     function setDutyMode(m) { dutyForm.mode = m; renderDutyForm(); }
     function addDutyDate() {
       const v = document.getElementById("dutyDatePick").value;
@@ -1592,32 +1625,50 @@
     function removeDutyDate(v) { dutyForm.dates = dutyForm.dates.filter((x) => x !== v); renderDutyForm(); }
     function toggleDutyDay(d) { if (dutyForm.days.has(d)) dutyForm.days.delete(d); else dutyForm.days.add(d); renderDutyForm(); }
     function renderDutyForm() {
-      const on = "background:#c46d49;color:#fff;border-color:#c46d49;", off = "background:#fff;border-color:var(--border-soft);";
-      const isRep = dutyForm.mode === "repeat";
+      const E = escapeHtmlText, on = "background:#c46d49;color:#fff;border-color:#c46d49;", off = "background:#fff;border-color:var(--border-soft);";
+      const isRep = dutyForm.mode === "repeat", types = dutyTypes();
+      document.getElementById("dutyTypeCards").innerHTML = types.map((t, i) => {
+        const sel = !dutyForm.isNew && dutyForm.type === t.name, custom = !DEFAULT_DUTY_TYPES.some((x) => x.id === t.id);
+        return `<div class="relative"><button type="button" onclick="pickDutyType('${t.id}')" class="w-full p-3 rounded-2xl border-2 text-center cursor-pointer" style="background:${TYPE_BG[i % TYPE_BG.length]};border-color:${sel ? "#c46d49" : "transparent"};">
+          <div class="text-3xl">${t.emoji}</div><div class="text-sm font-bold">${E(t.name)}</div><div class="text-[10px]" style="color: var(--text-muted);">⏰ ${t.start}~${t.end}</div></button>
+          ${custom ? `<button type="button" onclick="deleteDutyType('${t.id}')" title="업무 종류 삭제" class="absolute top-1 right-1.5 text-[11px] text-rose-700 cursor-pointer">✕</button>` : ""}</div>`;
+      }).join("") + `<button type="button" onclick="startNewDutyType()" class="p-3 rounded-2xl border-2 border-dashed text-center cursor-pointer" style="background:#fff;border-color:${dutyForm.isNew ? "#c46d49" : "#d8c9b2"};"><div class="text-3xl">➕</div><div class="text-sm font-bold">추가</div><div class="text-[10px]" style="color: var(--text-muted);">새 업무 만들기</div></button>`;
+      document.getElementById("dutyNewTypeBox").classList.toggle("hidden", !dutyForm.isNew);
+      document.getElementById("dutyEmojiPicks").innerHTML = CUTE_EMOJIS.map((e) => `<button type="button" onclick="pickNewEmoji('${e}')" class="w-9 h-9 rounded-xl text-xl border cursor-pointer" style="${dutyForm.emoji === e ? on.replace("color:#fff;", "") : off}">${e}</button>`).join("");
       document.getElementById("dutyModeDate").setAttribute("style", isRep ? off : on);
       document.getElementById("dutyModeRepeat").setAttribute("style", isRep ? on : off);
       document.getElementById("dutyDateSection").classList.toggle("hidden", isRep);
       document.getElementById("dutyRepeatSection").classList.toggle("hidden", !isRep);
-      document.getElementById("dutyDateChips").innerHTML = dutyForm.dates.map((v) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full theme-subtle text-xs font-bold">${v.slice(5)} <button type="button" onclick="removeDutyDate('${v}')" class="text-rose-700 cursor-pointer">✕</button></span>`).join("") || '<span class="text-xs" style="color: var(--text-muted);">날짜를 추가해 주세요.</span>';
+      document.getElementById("dutyDateChips").innerHTML = dutyForm.dates.map((v) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full theme-subtle text-xs font-bold">🗓️ ${v.slice(5)} <button type="button" onclick="removeDutyDate('${v}')" class="text-rose-700 cursor-pointer">✕</button></span>`).join("") || '<span class="text-xs" style="color: var(--text-muted);">날짜를 추가해 주세요.</span>';
       document.getElementById("dutyDayPills").innerHTML = DAYS.map((d) => `<button type="button" onclick="toggleDutyDay('${d}')" class="w-10 h-10 rounded-xl text-sm font-bold border cursor-pointer" style="${dutyForm.days.has(d) ? on : off}">${d}</button>`).join("");
     }
     function saveDutyForm() {
-      const type = document.getElementById("dutyTypeInput").value.trim();
+      const types = dutyTypes();
+      let type = dutyForm.type;
+      if (dutyForm.isNew) {
+        type = document.getElementById("dutyNewName").value.trim();
+        if (!type) return alert("새 업무 이름을 입력해 주세요.");
+        if (types.some((t) => t.name === type)) return alert("같은 이름의 업무가 이미 있어요. 목록에서 골라 주세요.");
+      }
+      if (!type) return alert("업무를 골라 주세요. (당직, 등교맞이, 급식지도 또는 ➕ 추가)");
       const start = document.getElementById("dutyStartInput").value, end = document.getElementById("dutyEndInput").value;
       const note = document.getElementById("dutyNoteInput").value.trim();
-      if (!type) return alert("업무를 입력해 주세요.");
       if (!start || !end) return alert("시작·종료 시각을 입력해 주세요.");
       const mk = () => "duty_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       const list = state.scheduledDuties || (state.scheduledDuties = []);
       const old = dutyForm.id ? list.findIndex((x) => x.id === dutyForm.id) : -1;
+      const from = document.getElementById("dutyFrom").value, until = document.getElementById("dutyUntil").value;
       if (dutyForm.mode === "repeat") {
         if (!dutyForm.days.size) return alert("반복할 요일을 선택해 주세요.");
-        const from = document.getElementById("dutyFrom").value, until = document.getElementById("dutyUntil").value;
         if (from && until && until < from) return alert("종료일이 시작일보다 빠릅니다.");
+      } else if (!dutyForm.dates.length) return alert("날짜를 하나 이상 추가해 주세요.");
+      // 업무 종류와 기본 시간 저장
+      if (dutyForm.isNew) types.push({ id: "dt_" + Date.now().toString(36), name: type, emoji: dutyForm.emoji || "🌟", start, end, note });
+      else if (document.getElementById("dutySavePreset").checked) { const t = types.find((x) => x.name === type); if (t) { t.start = start; t.end = end; t.note = note; } }
+      if (dutyForm.mode === "repeat") {
         const obj = { id: old >= 0 ? list[old].id : mk(), type, start, end, note, weekdays: DAYS.filter((d) => dutyForm.days.has(d)), from, until, skip: old >= 0 ? list[old].skip || [] : [] };
         if (old >= 0) list[old] = obj; else list.push(obj);
       } else {
-        if (!dutyForm.dates.length) return alert("날짜를 하나 이상 추가해 주세요.");
         dutyForm.dates.forEach((date, i) => {
           const obj = { id: i === 0 && old >= 0 ? list[old].id : mk(), date, type, start, end, note };
           if (i === 0 && old >= 0) list[old] = obj; else list.push(obj);
@@ -1715,7 +1766,7 @@
     booted = true;
   </script>
 
-  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 6.3) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
+  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 6.4) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
   <script type="module">
     const clean = (o) => JSON.parse(JSON.stringify(o));
     const gateReady = (ok, msg) => window.__gate && window.__gate.ready(ok, msg);
@@ -1760,7 +1811,7 @@
         const { st, dateStr, dayObj } = latest; latest = null;
         try {
           const now = new Date().toISOString();
-          await setDoc(U("planner", "settings"), clean({ version: "6.3", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
+          await setDoc(U("planner", "settings"), clean({ version: "6.4", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
           await setDoc(U("days", dateStr), clean({ ...dayObj, updatedAt: now }), { merge: true });
         } catch (err) { console.warn("저장 오류:", err); }
       }
@@ -1800,6 +1851,7 @@
                 routineBlocks: Array.isArray(c.routineBlocks) ? c.routineBlocks : state.routineBlocks,
                 timetable: c.timetable || state.timetable, classMemos: c.classMemos || state.classMemos,
                 scheduledDuties: Array.isArray(c.scheduledDuties) ? c.scheduledDuties : state.scheduledDuties,
+                dutyTypes: Array.isArray(c.dutyTypes) && c.dutyTypes.length ? c.dutyTypes : state.dutyTypes,
                 days: { ...state.days, ...cloudDays }, updatedAt: cloudStamp };
             } else {
               state = { ...state, days: { ...cloudDays, ...state.days } };
