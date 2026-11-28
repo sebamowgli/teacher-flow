@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TeacherFlow VERSION 6.5 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
+  <title>TeacherFlow VERSION 6.6 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap');
@@ -82,7 +82,7 @@
     <div class="w-full max-w-sm text-center space-y-4 p-8 rounded-3xl bg-white shadow-lg">
       <div class="text-5xl">🍎</div>
       <h1 class="text-xl font-bold">TeacherFlow</h1>
-      <p class="text-xs" style="color:#8a7b6a;">VERSION 6.5 · 로그인한 나만 볼 수 있어요</p>
+      <p class="text-xs" style="color:#8a7b6a;">VERSION 6.6 · 로그인한 나만 볼 수 있어요</p>
       <p id="gateMsg" class="text-sm">로그인 상태를 확인하는 중…</p>
       <div id="gateForm" class="hidden space-y-2 text-left">
         <input id="gateEmail" type="email" autocomplete="username" placeholder="이메일" class="w-full p-3 rounded-xl border text-sm" style="border-color:#e2d6c4;" onkeydown="if(event.key==='Enter')document.getElementById('gatePw').focus()" />
@@ -123,7 +123,7 @@
 
       <!-- 버전 표시 -->
       <div class="flex items-center gap-1 p-1.5 rounded-full theme-subtle">
-        <span class="px-3.5 py-1.5 rounded-full text-xs font-bold" style="background:#c46d49;color:#fff;">VERSION 6.5</span>
+        <span class="px-3.5 py-1.5 rounded-full text-xs font-bold" style="background:#c46d49;color:#fff;">VERSION 6.6</span>
       </div>
       <div id="authBox" class="flex items-center gap-1.5 text-xs"></div>
     </div>
@@ -413,21 +413,14 @@
         <div id="periodTimesBox" class="grid sm:grid-cols-2 gap-1.5 pt-2"></div>
       </details>
 
+      <div id="ttWeekNav" class="hidden flex items-center justify-center gap-2 flex-wrap"></div>
       <div>
         <table class="w-full table-fixed border-collapse text-xs">
-          <thead>
-            <tr class="theme-subtle text-center">
-              <th class="p-1 sm:p-2.5 border w-14 sm:w-28" style="border-color: var(--border-soft);">교시</th>
-              <th class="p-1 sm:p-2.5 border" style="border-color: var(--border-soft);">월<span class="hidden sm:inline">요일</span></th>
-              <th class="p-1 sm:p-2.5 border" style="border-color: var(--border-soft);">화<span class="hidden sm:inline">요일</span></th>
-              <th class="p-1 sm:p-2.5 border" style="border-color: var(--border-soft);">수<span class="hidden sm:inline">요일</span></th>
-              <th class="p-1 sm:p-2.5 border" style="border-color: var(--border-soft);">목<span class="hidden sm:inline">요일</span></th>
-              <th class="p-1 sm:p-2.5 border" style="border-color: var(--border-soft);">금<span class="hidden sm:inline">요일</span></th>
-            </tr>
-          </thead>
+          <thead id="timetableModalHead"></thead>
           <tbody id="timetableModalBody"></tbody>
         </table>
       </div>
+      <p id="ttHint" class="text-[11px] text-center" style="color: var(--text-muted);"></p>
       <div id="ttEmpty" class="hidden text-center text-sm py-4" style="color: var(--text-muted);">등록된 수업 시간표가 없어요. 위의 <b>＋ 등록·수정</b> 버튼으로 등록해 보세요.</div>
     </div>
   </div>
@@ -472,6 +465,35 @@
       </div>
 
       <div id="chgList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 수업 없는 날 모달: 방학·재량휴업일·수학여행·학교 행사 (공휴일은 자동) -->
+  <div id="noClassModal" class="hidden fixed inset-0 z-[55] bg-black/45 flex items-center justify-center p-2 sm:p-4">
+    <div class="theme-card w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-3">
+      <div class="flex items-start justify-between gap-2 flex-wrap">
+        <div>
+          <h3 class="text-lg font-bold font-display-theme">🏫 수업 없는 날</h3>
+          <p class="text-xs" style="color: var(--text-muted);">공휴일은 자동으로 수업이 없어요. 방학·재량휴업일·수학여행·학교 행사는 직접 등록하세요.</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="openNoClassForm()" class="px-4 py-1.5 rounded-xl text-xs font-bold btn-accent cursor-pointer">＋ 추가</button>
+          <button type="button" onclick="closeNoClassModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-subtle cursor-pointer">닫기 ✕</button>
+        </div>
+      </div>
+      <div id="ncForm" class="hidden p-3 rounded-2xl theme-subtle space-y-3">
+        <div id="ncTypes" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        <input id="ncName" type="text" placeholder="이름 (선택) 예: 겨울방학, 제주 수학여행, 체육대회" class="w-full p-2.5 rounded-xl bg-white border text-sm" style="border-color: var(--border-soft);" />
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block text-[11px] font-bold mb-1">시작 날짜</label><input id="ncStart" type="date" class="w-full p-2 rounded-xl bg-white border text-sm" style="border-color: var(--border-soft);" /></div>
+          <div><label class="block text-[11px] font-bold mb-1">끝나는 날짜 (하루면 비워 두세요)</label><input id="ncEnd" type="date" class="w-full p-2 rounded-xl bg-white border text-sm" style="border-color: var(--border-soft);" /></div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeNoClassForm()" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border cursor-pointer" style="border-color: var(--border-soft);">취소</button>
+          <button type="button" onclick="saveNoClass()" class="px-5 py-2 rounded-xl text-xs font-bold btn-accent cursor-pointer">저장</button>
+        </div>
+      </div>
+      <div id="ncList" class="space-y-2"></div>
     </div>
   </div>
 
@@ -613,6 +635,16 @@
     ];
     const CUTE_EMOJIS = ["🌟", "🐣", "🐥", "🐰", "🐻", "🦊", "🐼", "🐱", "🐶", "🌸", "🌼", "🍀", "🌈", "☁️", "🍎", "🍓", "🧸", "🎀", "🎈", "📚", "✏️", "🏫", "🚸", "🧹", "☕", "🥕", "🍪", "🎵"];
     const TYPE_BG = ["#ffe9d6", "#e4f1ff", "#e7f6df", "#fde7f3", "#fff4c9", "#ece6ff"];
+    // 대한민국 공휴일 (2026~2027, 평일만 수록). 임시공휴일·선거일 등 추가분은 '수업 없는 날'에서 직접 등록하세요.
+    const KR_HOLIDAYS = {
+      "2026-01-01": "신정", "2026-02-16": "설날 연휴", "2026-02-17": "설날", "2026-02-18": "설날 연휴", "2026-03-02": "삼일절 대체공휴일",
+      "2026-05-01": "노동절", "2026-05-05": "어린이날", "2026-05-25": "부처님오신날 대체공휴일", "2026-06-03": "지방선거일", "2026-07-17": "제헌절",
+      "2026-08-17": "광복절 대체공휴일", "2026-09-24": "추석 연휴", "2026-09-25": "추석", "2026-10-05": "개천절 대체공휴일", "2026-10-09": "한글날", "2026-12-25": "성탄절",
+      "2027-01-01": "신정", "2027-02-08": "설날 연휴", "2027-02-09": "설날 대체공휴일", "2027-03-01": "삼일절", "2027-05-03": "노동절 대체공휴일",
+      "2027-05-05": "어린이날", "2027-05-13": "부처님오신날", "2027-07-19": "제헌절 대체공휴일", "2027-08-16": "광복절 대체공휴일",
+      "2027-09-14": "추석 연휴", "2027-09-15": "추석", "2027-09-16": "추석 연휴", "2027-10-04": "개천절 대체공휴일", "2027-10-11": "한글날 대체공휴일", "2027-12-27": "성탄절 대체공휴일"
+    };
+    const NOCLASS_TYPES = { vacation: ["🏖️", "방학"], flex: ["🌿", "재량휴업일"], trip: ["🚌", "수학여행"], event: ["🏫", "학교 행사"], other: ["📌", "기타"], open: ["✅", "수업하는 날(공휴일 해제)"] };
     const EMOJI_CHOICES = ["🌅", "🚩", "🍽️", "🤝", "🧹", "📘", "🎨", "🏺", "☕", "📋"];
     const ALARM_STEPS = [0, 5, 10, 15];
 
@@ -625,6 +657,7 @@
       classMemos: {},
       scheduledDuties: [],
       classChanges: [],
+      noClassDays: [],
       dutyTypes: DEFAULT_DUTY_TYPES.map((t) => ({ ...t })),
       days: {}
     };
@@ -698,6 +731,7 @@
             classMemos: parsed.classMemos || {},
             scheduledDuties: Array.isArray(parsed.scheduledDuties) ? parsed.scheduledDuties : [],
             classChanges: Array.isArray(parsed.classChanges) ? parsed.classChanges : [],
+            noClassDays: Array.isArray(parsed.noClassDays) ? parsed.noClassDays : [],
             dutyTypes: Array.isArray(parsed.dutyTypes) && parsed.dutyTypes.length ? parsed.dutyTypes : DEFAULT_DUTY_TYPES.map((t) => ({ ...t })),
             days: parsed.days || {}
           };
@@ -865,7 +899,7 @@
           if (ch.kind === "cancel") return;
           cell = { subject: ch.subject, room: ch.room, emoji: "🔄" };
           slotKey = `chg_${ch.id}`;
-        } else if (dayName) {
+        } else if (dayName && !noClassInfo(dateStr)) {
           cell = state.timetable[`${dayName}_${p.period}`];
           slotKey = `${dayName}_${p.period}`;
         }
@@ -934,7 +968,7 @@
       const dObj = new Date(dateStr + "T00:00:00");
       const weekKor = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"][dObj.getDay()];
       document.getElementById("heroDateHeading").textContent =
-        `${dObj.getFullYear()}년 ${dObj.getMonth() + 1}월 ${dObj.getDate()}일 ${weekKor}`;
+        `${dObj.getFullYear()}년 ${dObj.getMonth() + 1}월 ${dObj.getDate()}일 ${weekKor}` + (noClassInfo(dateStr) ? ` · ${noClassInfo(dateStr).emoji} ${noClassInfo(dateStr).name} (수업 없음)` : "");
 
       renderRoutineBlocks();
       renderTodayDutyBanner(dateStr);
@@ -1381,14 +1415,14 @@
 
     function renderTimetableSummary() {
       const box = document.getElementById("timetableSummaryBox");
-      box.innerHTML = DAYS.map((d) => {
+      const mon = mondayOf(document.getElementById("selectedDate").value || todayISO());
+      box.innerHTML = DAYS.map((d, i) => {
+        const dt = addDaysISO(mon, i), off = noClassInfo(dt);
         const list = state.periods.map((p) => {
-          const c = state.timetable[`${d}_${p.period}`];
-          return c && c.subject
-            ? `<span class="inline-block px-2 py-1 m-0.5 rounded-lg theme-subtle"><span class="font-bold">${p.period}</span> ${escapeHtmlText(c.subject)}${c.room ? ` <b class="text-accent text-sm">${escapeHtmlText(c.room)}</b>` : ""}</span>`
-            : null;
+          const c = effectiveClassAt(dt, p.period);
+          return c ? `<span class="inline-block px-2 py-1 m-0.5 rounded-lg theme-subtle"><span class="font-bold">${p.period}</span> ${c.change ? "🔄 " : ""}${escapeHtmlText(c.subject)}${c.room ? ` <b class="text-accent text-sm">${escapeHtmlText(c.room)}</b>` : ""}</span>` : null;
         }).filter(Boolean);
-        return `<div class="text-center"><strong style="color: var(--text-main);">${d}요일</strong><div>${list.length ? list.join("") : "등록된 수업 없음"}</div></div>`;
+        return `<div class="text-center"><strong style="color: var(--text-main);">${fmtKDate(dt)}</strong>${off ? ` <span class="text-rose-700 font-bold">${off.emoji} ${escapeHtmlText(off.name)}</span>` : ""}<div>${list.length ? list.join("") : (off ? "수업 없음" : "등록된 수업 없음")}</div></div>`;
       }).join("");
     }
 
@@ -1479,6 +1513,60 @@
       renderAll();
     }
 
+    // ───────── 날짜 도우미 / 수업 없는 날 ─────────
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const isoOf = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    function addDaysISO(s, n) { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return isoOf(d); }
+    function mondayOf(s) { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoOf(d); }
+    const fmtKDate = (s) => { const o = new Date(s + "T00:00:00"); return `${o.getMonth() + 1}월 ${o.getDate()}일(${WD[o.getDay()]})`; };
+
+    function noClassInfo(dateStr) {
+      const list = (state.noClassDays || []).filter((r) => dateStr >= r.start && dateStr <= (r.end || r.start));
+      if (list.some((r) => r.type === "open")) return null;
+      const mine = list[0];
+      if (mine) { const t = NOCLASS_TYPES[mine.type] || NOCLASS_TYPES.other; return { emoji: t[0], name: mine.name || t[1] }; }
+      return KR_HOLIDAYS[dateStr] ? { emoji: "🎌", name: KR_HOLIDAYS[dateStr] } : null;
+    }
+    let ncType = "vacation";
+    function refreshTimetableIfOpen() { if (!document.getElementById("timetableModal").classList.contains("hidden")) renderTimetableModal(); }
+    function openNoClassModal() { renderNoClassList(); closeNoClassForm(); document.getElementById("noClassModal").classList.remove("hidden"); }
+    function closeNoClassModal() { document.getElementById("noClassModal").classList.add("hidden"); }
+    function closeNoClassForm() { document.getElementById("ncForm").classList.add("hidden"); }
+    function openNoClassForm() {
+      ncType = "vacation";
+      const d = document.getElementById("selectedDate").value || todayISO();
+      document.getElementById("ncStart").value = d; document.getElementById("ncEnd").value = ""; document.getElementById("ncName").value = "";
+      renderNoClassForm(); document.getElementById("ncForm").classList.remove("hidden");
+    }
+    function setNcType(t) { ncType = t; renderNoClassForm(); }
+    function renderNoClassForm() {
+      const on = "background:#c46d49;color:#fff;border-color:#c46d49;", off = "background:#fff;border-color:var(--border-soft);";
+      document.getElementById("ncTypes").innerHTML = Object.keys(NOCLASS_TYPES).map((k) => `<button type="button" onclick="setNcType('${k}')" class="py-2 px-1 rounded-xl text-xs font-bold border cursor-pointer" style="${ncType === k ? on : off}">${NOCLASS_TYPES[k][0]} ${NOCLASS_TYPES[k][1]}</button>`).join("");
+    }
+    function saveNoClass() {
+      const start = document.getElementById("ncStart").value, end = document.getElementById("ncEnd").value, name = document.getElementById("ncName").value.trim();
+      if (!start) return alert("시작 날짜를 선택해 주세요.");
+      if (end && end < start) return alert("끝나는 날짜가 시작 날짜보다 빨라요.");
+      (state.noClassDays = state.noClassDays || []).push({ id: "nc_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), type: ncType, name, start, end: end || start });
+      state.noClassDays.sort((a, b) => a.start.localeCompare(b.start));
+      persist(); closeNoClassForm(); renderNoClassList(); renderAll(); refreshTimetableIfOpen();
+    }
+    function deleteNoClass(id) {
+      if (!confirm("이 항목을 지울까요?")) return;
+      state.noClassDays = (state.noClassDays || []).filter((r) => r.id !== id);
+      persist(); renderNoClassList(); renderAll(); refreshTimetableIfOpen();
+    }
+    function renderNoClassList() {
+      const E = escapeHtmlText, today = todayISO(), all = state.noClassDays || [];
+      const row = (r) => { const t = NOCLASS_TYPES[r.type] || NOCLASS_TYPES.other; return `<div class="flex items-center gap-2 p-3 rounded-2xl theme-subtle"><span class="text-xl">${t[0]}</span><div class="flex-1 text-sm"><b>${E(r.name || t[1])}</b>${r.name ? ` <span class="text-[11px]" style="color: var(--text-muted);">${t[1]}</span>` : ""}<div class="text-[11px]" style="color: var(--text-muted);">${fmtMD(r.start)}${r.end && r.end !== r.start ? " ~ " + fmtMD(r.end) : ""}</div></div><button type="button" onclick="deleteNoClass('${r.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold text-rose-700 bg-white border cursor-pointer" style="border-color: var(--border-soft);">삭제</button></div>`; };
+      const up = all.filter((r) => (r.end || r.start) >= today), past = all.filter((r) => (r.end || r.start) < today).reverse();
+      const hol = Object.keys(KR_HOLIDAYS).filter((d) => d >= today).slice(0, 6).map((d) => `<span class="inline-block px-2 py-1 m-0.5 rounded-lg theme-subtle text-[11px]">🎌 ${fmtMD(d)} ${E(KR_HOLIDAYS[d])}</span>`).join("");
+      document.getElementById("ncList").innerHTML =
+        (up.length ? `<div class="text-xs font-bold">🗓️ 등록한 수업 없는 날</div>${up.map(row).join("")}` : `<div class="text-center py-4"><div class="text-4xl mb-1">🐥</div><div class="text-sm" style="color: var(--text-muted);">등록한 날이 없어요. 방학, 재량휴업일, 수학여행, 학교 행사를 <b>＋ 추가</b>로 등록해 보세요.</div></div>`)
+        + (past.length ? `<details><summary class="text-xs font-bold cursor-pointer">🐾 지난 항목 ${past.length}건</summary><div class="space-y-2 pt-2">${past.map(row).join("")}</div></details>` : "")
+        + `<div class="pt-1"><div class="text-xs font-bold mb-1">🎌 자동 적용되는 공휴일 (앞으로 6개)</div>${hol || '<span class="text-xs" style="color: var(--text-muted);">등록된 공휴일 데이터가 없어요.</span>'}<p class="text-[10px] mt-1" style="color: var(--text-muted);">공휴일 데이터는 2026~2027년까지 들어 있어요. 임시공휴일이나 그 이후 연도는 직접 등록하세요. 공휴일에 수업을 하면 <b>✅ 수업하는 날</b>로 등록해요.</p></div>`;
+    }
+
     // ───────── 수업 변동 (평소 시간표는 유지, 바뀐 날만 따로 기록) ─────────
     const CHG_KINDS = [["move", "🔁", "날짜·교시 이동"], ["cancel", "🚫", "휴강"], ["replace", "✏️", "과목·학반 변경"], ["add", "➕", "보강(추가)"]];
     let chgForm = { kind: "move", period: 0, period2: 0 };
@@ -1491,7 +1579,7 @@
     function effectiveClassAt(dateStr, period) {
       const ch = changeAt(dateStr, period);
       if (ch) return ch.kind === "cancel" ? null : { subject: ch.subject, room: ch.room || "", change: ch };
-      return baseClassAt(dateStr, period);
+      return noClassInfo(dateStr) ? null : baseClassAt(dateStr, period);
     }
     const clsLabel = (c) => (c ? `${c.room ? c.room + " " : ""}${c.subject}` : "");
 
@@ -1554,12 +1642,19 @@
         drop(date, period);
         state.classChanges.push({ id: mk(), grp, kind, date, period, subject, room, note, was: cur ? clsLabel(cur) : "" });
       }
-      persist(); closeChangeForm(); renderChangeModal(); renderAll();
+      persist(); closeChangeForm(); renderChangeModal(); renderAll(); refreshTimetableIfOpen();
     }
     function deleteChangeGroup(grp) {
       if (!confirm("이 변동을 지우고 원래 시간표대로 되돌릴까요?")) return;
       state.classChanges = (state.classChanges || []).filter((c) => c.grp !== grp);
-      persist(); renderChangeModal(); renderAll();
+      persist(); renderChangeModal(); renderAll(); refreshTimetableIfOpen();
+    }
+    function openChangeFormAt(date, period) {
+      openChangeModal(); openChangeForm();
+      document.getElementById("chgDate").value = date;
+      chgForm.period = period;
+      chgForm.kind = effectiveClassAt(date, period) ? "move" : "add";
+      renderChangeForm();
     }
     function renderChangeModal() {
       const E = escapeHtmlText, today = todayISO(), groups = {};
@@ -1583,6 +1678,7 @@
     let ttEdit = false;
     function openTimetableModal() {
       ttEdit = false;
+      ttWeek = mondayOf(document.getElementById("selectedDate").value || todayISO());
       renderTimetableModal();
       document.getElementById("timetableModal").classList.remove("hidden");
     }
@@ -1607,14 +1703,23 @@
     }
 
 
+    let ttWeek = null;
+    function shiftTtWeek(n) { ttWeek = addDaysISO(ttWeek, 7 * n); renderTimetableModal(); }
+    function ttThisWeek() { ttWeek = mondayOf(document.getElementById("selectedDate").value || todayISO()); renderTimetableModal(); }
+
     function renderTimetableModal(skipPanel) {
-      const E = escapeHtmlText, btn = "px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer";
+      const E = escapeHtmlText, btn = "px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer", today = todayISO();
+      if (!ttWeek) ttWeek = mondayOf(document.getElementById("selectedDate").value || today);
       const filled = Object.keys(state.timetable).some((k) => state.timetable[k] && state.timetable[k].subject);
       document.getElementById("ttTitle").textContent = ttEdit ? "✏️ 수업 시간표 등록·수정" : "🗓️ 수업 시간표";
-      document.getElementById("ttDesc").textContent = ttEdit ? "＋ 수업 추가를 누르거나 시간표 칸을 눌러, 과목·학반을 입력하고 요일 옆에서 1~7교시를 선택하세요." : "내가 수업에 들어가는 학반과 과목이에요.";
+      document.getElementById("ttDesc").textContent = ttEdit ? "＋ 수업 추가를 누르거나 시간표 칸을 눌러, 과목·학반을 입력하고 요일 옆에서 1~7교시를 선택하세요. (평소 시간표를 고치는 화면이에요)" : `${fmtKDate(ttWeek)} ~ ${fmtKDate(addDaysISO(ttWeek, 4))} · 수업 변동과 휴일이 반영돼 있어요.`;
       document.getElementById("ttHeaderBtns").innerHTML = ttEdit
         ? `<button type="button" onclick="openNewClass()" class="${btn} btn-accent">＋ 수업 추가</button><button type="button" onclick="saveTimetableModal()" class="${btn} theme-subtle">💾 저장</button><button type="button" onclick="setTtEdit(false)" class="${btn} theme-subtle">← 수업 시간표 보기</button><button type="button" onclick="closeTimetableModal()" class="${btn} theme-subtle">닫기 ✕</button>`
-        : `<button type="button" onclick="setTtEdit(true)" class="${btn} btn-accent text-sm">＋ 등록·수정</button><button type="button" onclick="openChangeModal()" class="${btn} theme-subtle text-sm">🔄 수업 변동</button><button type="button" onclick="closeTimetableModal()" class="${btn} theme-subtle">닫기 ✕</button>`;
+        : `<button type="button" onclick="setTtEdit(true)" class="${btn} btn-accent text-sm">＋ 등록·수정</button><button type="button" onclick="openChangeModal()" class="${btn} theme-subtle text-sm">🔄 수업 변동</button><button type="button" onclick="openNoClassModal()" class="${btn} theme-subtle text-sm">🏫 수업 없는 날</button><button type="button" onclick="closeTimetableModal()" class="${btn} theme-subtle">닫기 ✕</button>`;
+      const nav = document.getElementById("ttWeekNav");
+      nav.classList.toggle("hidden", ttEdit);
+      nav.innerHTML = `<button type="button" onclick="shiftTtWeek(-1)" class="${btn} theme-subtle">◀ 이전 주</button><button type="button" onclick="ttThisWeek()" class="${btn} btn-accent">이번 주</button><button type="button" onclick="shiftTtWeek(1)" class="${btn} theme-subtle">다음 주 ▶</button>`;
+      document.getElementById("ttHint").textContent = ttEdit ? "" : "수업 칸을 누르면 그 수업의 변동(이동·휴강·변경)을 등록할 수 있어요.";
       const det = document.getElementById("periodTimesDetails");
       det.classList.toggle("hidden", !ttEdit);
       if (ttEdit && !skipPanel) det.open = true;
@@ -1628,20 +1733,43 @@
             <input type="time" value="${p.end}" onchange="updatePeriodTime(${idx}, 'end', this.value)" class="flex-1 min-w-0 px-1.5 py-1 rounded-lg bg-white border text-xs" style="border-color: var(--border-soft);" />
           </div>`).join("");
       }
+      const dates = DAYS.map((d, i) => addDaysISO(ttWeek, i));
+      const thB = 'style="border-color: var(--border-soft);"';
+      document.getElementById("timetableModalHead").innerHTML = `<tr class="theme-subtle text-center"><th ${thB} class="p-1 sm:p-2.5 border w-14 sm:w-24 align-middle">교시</th>` + DAYS.map((d, i) => {
+        if (ttEdit) return `<th ${thB} class="p-1 sm:p-2.5 border">${d}<span class="hidden sm:inline">요일</span></th>`;
+        const dt = dates[i], o = new Date(dt + "T00:00:00"), off = noClassInfo(dt), isToday = dt === today;
+        return `<th style="border-color: var(--border-soft);${off ? " background:#fde7e7;" : isToday ? " background:#fff1c9;" : ""}" class="p-1 sm:p-2 border align-top leading-tight">
+          <div class="font-bold"><span class="sm:hidden">${o.getMonth() + 1}/${o.getDate()}</span><span class="hidden sm:inline">${o.getMonth() + 1}월 ${o.getDate()}일</span></div>
+          <div class="text-[11px] font-bold">(${d})</div>
+          ${off ? `<div class="text-[9px] sm:text-[10px] leading-tight text-rose-700 font-bold break-words">${off.emoji} ${E(off.name)}</div>` : ""}</th>`;
+      }).join("") + "</tr>";
       document.getElementById("timetableModalBody").innerHTML = state.periods.map((p) => {
         let html = `<tr><td style="border-color: var(--border-soft);" class="p-1 sm:p-2 border theme-subtle align-middle text-center">
           <div class="text-xs sm:text-sm font-bold">${p.period}<span class="hidden sm:inline">교시</span></div>
           <div class="text-[9px] sm:text-[11px] leading-tight font-normal" style="color: var(--text-muted);">${p.start}<br>${p.end}</div>
         </td>`;
-        DAYS.forEach((d) => {
-          const key = `${d}_${p.period}`, cell = state.timetable[key], has = cell && cell.subject;
-          const memo = state.classMemos[key] || "";
-          const content = has
-            ? `<div class="font-extrabold text-sm sm:text-xl leading-tight break-words text-accent">${E(cell.room || cell.subject)}</div>
-               ${cell.room ? `<div class="text-[10px] sm:text-sm font-bold leading-tight break-words">${E(cell.subject)}</div>` : ""}
-               ${ttEdit && memo ? `<div class="hidden sm:block text-[11px] text-accent mt-1 truncate">✏️ ${E(memo)}</div>` : ""}`
-            : (ttEdit ? `<div style="color: var(--text-muted);" class="text-xs pt-1 sm:pt-0"><span class="sm:hidden">＋</span><span class="hidden sm:inline">+ 등록</span></div>` : "");
-          html += `<td ${ttEdit ? `onclick="editTimetableSlot('${d}', ${p.period})"` : ""} style="border-color: var(--border-soft);${has ? " background: rgba(196,109,73,.09);" : ""}" class="p-1 sm:p-2.5 border text-center align-middle overflow-hidden h-14 sm:h-16 ${ttEdit ? "cursor-pointer hover:bg-amber-50/70 transition" : ""}">${content}</td>`;
+        DAYS.forEach((d, di) => {
+          const dt = dates[di], key = `${d}_${p.period}`;
+          if (ttEdit) {
+            const cell = state.timetable[key], has = cell && cell.subject, memo = state.classMemos[key] || "";
+            const content = has
+              ? `<div class="font-extrabold text-sm sm:text-xl leading-tight break-words text-accent">${E(cell.room || cell.subject)}</div>
+                 ${cell.room ? `<div class="text-[10px] sm:text-sm font-bold leading-tight break-words">${E(cell.subject)}</div>` : ""}
+                 ${memo ? `<div class="hidden sm:block text-[11px] text-accent mt-1 truncate">✏️ ${E(memo)}</div>` : ""}`
+              : `<div style="color: var(--text-muted);" class="text-xs pt-1 sm:pt-0"><span class="sm:hidden">＋</span><span class="hidden sm:inline">+ 등록</span></div>`;
+            html += `<td onclick="editTimetableSlot('${d}', ${p.period})" style="border-color: var(--border-soft);${has ? " background: rgba(196,109,73,.09);" : ""}" class="p-1 sm:p-2.5 border text-center align-middle overflow-hidden h-14 sm:h-16 cursor-pointer hover:bg-amber-50/70 transition">${content}</td>`;
+            return;
+          }
+          const eff = effectiveClassAt(dt, p.period), ch = changeAt(dt, p.period), off = noClassInfo(dt);
+          let content = "", bg = off ? " background: rgba(0,0,0,.04);" : "";
+          if (eff) {
+            bg = eff.change ? " background: rgba(245,158,11,.20);" : " background: rgba(196,109,73,.09);";
+            content = `<div class="font-extrabold text-sm sm:text-xl leading-tight break-words text-accent">${eff.change ? "🔄 " : ""}${E(eff.room || eff.subject)}</div>
+              ${eff.room ? `<div class="text-[10px] sm:text-sm font-bold leading-tight break-words">${E(eff.subject)}</div>` : ""}`;
+          } else if (ch && ch.kind === "cancel") {
+            content = `<div class="text-[10px] sm:text-xs font-bold text-rose-700 leading-tight">🚫 ${E(ch.room || ch.subject)}<br>변동</div>`;
+          }
+          html += `<td onclick="openChangeFormAt('${dt}', ${p.period})" style="border-color: var(--border-soft);${bg}" class="p-1 sm:p-2.5 border text-center align-middle overflow-hidden h-14 sm:h-16 cursor-pointer">${content}</td>`;
         });
         return html + "</tr>";
       }).join("");
@@ -1929,7 +2057,7 @@
     booted = true;
   </script>
 
-  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 6.5) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
+  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 6.6) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
   <script type="module">
     const clean = (o) => JSON.parse(JSON.stringify(o));
     const gateReady = (ok, msg) => window.__gate && window.__gate.ready(ok, msg);
@@ -1974,7 +2102,7 @@
         const { st, dateStr, dayObj } = latest; latest = null;
         try {
           const now = new Date().toISOString();
-          await setDoc(U("planner", "settings"), clean({ version: "6.5", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
+          await setDoc(U("planner", "settings"), clean({ version: "6.6", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
           await setDoc(U("days", dateStr), clean({ ...dayObj, updatedAt: now }), { merge: true });
         } catch (err) { console.warn("저장 오류:", err); }
       }
@@ -2016,6 +2144,7 @@
                 scheduledDuties: Array.isArray(c.scheduledDuties) ? c.scheduledDuties : state.scheduledDuties,
                 dutyTypes: Array.isArray(c.dutyTypes) && c.dutyTypes.length ? c.dutyTypes : state.dutyTypes,
                 classChanges: Array.isArray(c.classChanges) ? c.classChanges : state.classChanges,
+                noClassDays: Array.isArray(c.noClassDays) ? c.noClassDays : state.noClassDays,
                 days: { ...state.days, ...cloudDays }, updatedAt: cloudStamp };
             } else {
               state = { ...state, days: { ...cloudDays, ...state.days } };
