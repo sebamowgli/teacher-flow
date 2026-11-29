@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TeacherFlow VERSION 6.6 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
+  <title>TeacherFlow VERSION 6.7 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap');
@@ -73,6 +73,21 @@
     .border-accent-hover:hover {
       border-color: var(--accent);
     }
+
+    /* ── 가독성: 글자 크기·줄 간격·자간 ── */
+    html { -webkit-text-size-adjust: 100%; }
+    body { font-size: 15.5px; line-height: 1.7; letter-spacing: 0.012em; word-break: keep-all; overflow-wrap: break-word; padding-bottom: env(safe-area-inset-bottom, 0px); }
+    h1, h2, h3, h4 { line-height: 1.35; letter-spacing: 0; }
+    .text-xs { font-size: 0.8125rem !important; line-height: 1.55 !important; }
+    .text-sm { font-size: 0.9375rem !important; line-height: 1.6 !important; }
+    .text-\[11px\] { font-size: 0.75rem !important; }
+    .text-\[10px\] { font-size: 0.6875rem !important; }
+    .text-\[9px\] { font-size: 0.625rem !important; }
+    button { -webkit-tap-highlight-color: transparent; }
+    @media (max-width: 767px) {
+      input:not(#selectedDate):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+    }
+    @media (min-width: 768px) { body { font-size: 16px; } }
   </style>
 </head>
 <body class="min-h-screen pb-20" data-theme="paper">
@@ -82,7 +97,7 @@
     <div class="w-full max-w-sm text-center space-y-4 p-8 rounded-3xl bg-white shadow-lg">
       <div class="text-5xl">🍎</div>
       <h1 class="text-xl font-bold">TeacherFlow</h1>
-      <p class="text-xs" style="color:#8a7b6a;">VERSION 6.6 · 로그인한 나만 볼 수 있어요</p>
+      <p class="text-xs" style="color:#8a7b6a;">버전 6.7 · 로그인한 나만 볼 수 있어요</p>
       <p id="gateMsg" class="text-sm">로그인 상태를 확인하는 중…</p>
       <div id="gateForm" class="hidden space-y-2 text-left">
         <input id="gateEmail" type="email" autocomplete="username" placeholder="이메일" class="w-full p-3 rounded-xl border text-sm" style="border-color:#e2d6c4;" onkeydown="if(event.key==='Enter')document.getElementById('gatePw').focus()" />
@@ -115,16 +130,12 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-2xl font-bold font-display-theme tracking-tight">TeacherFlow</h1>
-            <span class="text-base">✨</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent); letter-spacing: 0.02em;">버전 6.7</span>
           </div>
           <p class="text-xs" style="color: var(--text-muted);">여유로운 교사의 하루 일과 &amp; 수업 다이어리 🌱</p>
         </div>
       </div>
 
-      <!-- 버전 표시 -->
-      <div class="flex items-center gap-1 p-1.5 rounded-full theme-subtle">
-        <span class="px-3.5 py-1.5 rounded-full text-xs font-bold" style="background:#c46d49;color:#fff;">VERSION 6.6</span>
-      </div>
       <div id="authBox" class="flex items-center gap-1.5 text-xs"></div>
     </div>
 
@@ -135,9 +146,14 @@
         <span>수업 시간표</span>
       </button>
 
+      <button type="button" onclick="openChangeModal()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer">
+        <span>🔄</span>
+        <span>수업 변동</span>
+      </button>
+
       <button type="button" onclick="openDutyModal()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer">
         <span>🎒</span>
-        <span>업무(당직, 등교, 급식)</span>
+        <span>업무(당직근무, 등교, 급식)</span>
       </button>
 
       <button type="button" onclick="openRosterManager()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer">
@@ -154,12 +170,12 @@
 
   <!-- 당일 업무 안내 배너 -->
   <section id="todayDutyBannerWrap" class="hidden max-w-5xl mx-auto px-4 mb-4">
-    <div style="border-left-color: var(--accent);" class="theme-card p-4 border-l-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-start gap-3">
-        <span class="text-2xl">🚩</span>
-        <div>
-          <div class="text-xs font-bold text-accent">오늘 업무 안내</div>
-          <div id="todayDutyListText" class="text-sm font-bold mt-0.5"></div>
+    <div style="border-left-color: var(--accent);" class="theme-card p-4 sm:p-5 border-l-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-start gap-3 flex-1 min-w-0">
+        <span class="text-3xl leading-none">🐣</span>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-bold text-accent" style="letter-spacing: 0.04em;">오늘 업무 안내</div>
+          <div id="todayDutyListText" class="mt-2 space-y-2"></div>
         </div>
       </div>
       <button type="button" onclick="openDutyModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-subtle border-accent-hover cursor-pointer">
@@ -170,22 +186,17 @@
 
   <!-- 메인 히어로 브리핑 카드 -->
   <section class="max-w-5xl mx-auto px-4 mb-6">
-    <div style="background: var(--bg-hero); color: var(--text-hero); border-radius: 28px;" class="p-6 md:p-7 shadow-xl">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.14);" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm">
-          <button type="button" onclick="shiftDate(-1)" class="px-1.5 hover:opacity-75 cursor-pointer">◀</button>
-          <input type="date" id="selectedDate" onchange="renderAll()" class="bg-transparent text-white font-semibold text-sm focus:outline-none cursor-pointer" />
-          <button type="button" onclick="shiftDate(1)" class="px-1.5 hover:opacity-75 cursor-pointer">▶</button>
+    <div style="background: var(--bg-hero); color: var(--text-hero); border-radius: 28px;" class="p-4 sm:p-6 md:p-7 shadow-xl">
+      <div class="flex flex-nowrap items-center justify-between gap-1.5 sm:gap-3 mb-4">
+        <div style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.14);" class="inline-flex shrink-0 items-center gap-0.5 sm:gap-2 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-full border text-xs sm:text-sm">
+          <button type="button" onclick="shiftDate(-1)" class="px-1 sm:px-1.5 hover:opacity-75 cursor-pointer">◀</button>
+          <input type="date" id="selectedDate" onchange="renderAll()" class="bg-transparent text-white font-semibold text-xs sm:text-sm focus:outline-none cursor-pointer w-[6.6rem] sm:w-auto" />
+          <button type="button" onclick="shiftDate(1)" class="px-1 sm:px-1.5 hover:opacity-75 cursor-pointer">▶</button>
         </div>
-
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="goToday()" style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.14);" class="px-3.5 py-1.5 rounded-full border text-xs font-bold hover:opacity-85 cursor-pointer">
-            📌 오늘로 돌아오기
-          </button>
-          <div id="liveClockBadge" style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.14);" class="px-3.5 py-1.5 rounded-full border text-xs font-mono font-bold">
-            🕒 00:00:00
-          </div>
-        </div>
+        <button type="button" onclick="goToday()" style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.14);" class="shrink-0 px-2.5 sm:px-3.5 py-1.5 rounded-full border text-xs font-bold hover:opacity-85 cursor-pointer whitespace-nowrap">
+          <span class="sm:hidden">📌 오늘로</span><span class="hidden sm:inline">📌 오늘로 돌아오기</span>
+        </button>
+        <div id="liveClockBadge" style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.14);" class="shrink-0 px-2.5 sm:px-3.5 py-1.5 rounded-full border text-xs font-mono font-bold whitespace-nowrap">00:00</div>
       </div>
 
       <div class="mb-5">
@@ -234,30 +245,26 @@
     </div>
   </section>
 
-  <!-- 자주 쓰는 일과 블록 -->
+  <!-- 오늘의 업무(할 일) + 오늘의 명언 -->
   <section class="max-w-5xl mx-auto px-4 mb-5">
-    <div class="theme-card p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="text-xs font-bold" style="color: var(--text-muted);">
-          ⚡ 자주 쓰는 일과 블록 — 블록을 누르면 오늘 시간 흐름에 추가되고, 우측 ✕로 필요 없는 블록을 삭제할 수 있습니다
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div class="theme-card p-4 sm:p-5 md:col-span-3">
+        <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+          <h3 class="text-lg font-bold font-display-theme flex items-center gap-2"><span>✅</span><span>오늘의 업무</span></h3>
+          <span id="todoCount" class="text-sm font-bold text-accent">0 / 0</span>
         </div>
-        <div class="flex items-center gap-3">
-          <button type="button" onclick="openRoutineBlockModal()" class="text-xs font-bold text-accent hover:underline cursor-pointer">
-            + 일정만들기
-          </button>
-          <button type="button" onclick="openDutyModal()" class="text-xs font-bold text-accent hover:underline cursor-pointer">
-            🎒 업무(당직, 등교, 급식) →
-          </button>
-          <button type="button" onclick="openTimetableModal()" class="text-xs font-bold text-accent hover:underline cursor-pointer">
-            🗓️ 수업 시간표 →
-          </button>
-          <button type="button" onclick="openChangeModal()" class="text-xs font-bold text-accent hover:underline cursor-pointer">
-            🔄 수업 변동 →
-          </button>
+        <div class="flex gap-2 mb-3">
+          <input id="todoInput" type="text" placeholder="오늘 할 업무를 적고 Enter" onkeydown="if(event.key==='Enter')addTodo()" class="flex-1 min-w-0 p-3 rounded-2xl theme-subtle text-sm focus:outline-none" />
+          <button type="button" onclick="addTodo()" class="px-4 rounded-2xl btn-accent text-sm font-bold cursor-pointer shrink-0">추가</button>
         </div>
+        <div id="todoList" class="space-y-2"></div>
+        <div id="todoCarry" class="mt-3"></div>
       </div>
-
-      <div id="routineBlocksGrid" class="flex flex-wrap gap-2"></div>
+      <div id="dailyQuoteCard" class="theme-card p-4 sm:p-5 md:col-span-2 flex flex-col justify-center" style="background: var(--accent-soft);">
+        <div class="text-sm font-bold text-accent mb-2" style="letter-spacing: 0.04em;">💬 오늘의 명언</div>
+        <p id="quoteText" class="font-display-theme text-lg leading-relaxed" style="letter-spacing: 0.01em;"></p>
+        <p id="quoteAuthor" class="text-sm mt-2" style="color: var(--text-muted);"></p>
+      </div>
     </div>
   </section>
 
@@ -271,7 +278,7 @@
             <span>오늘의 시간 흐름</span>
           </h3>
           <p class="text-xs mt-1" style="color: var(--text-muted);">
-            등록한 업무와 수업 시간표·일과 블록이 표시되며, 수업 있는 시간과 요일에는 해당 학급 수업 메모를 바로 남길 수 있습니다.
+            등록한 업무와 수업 시간표가 표시되며, 수업 있는 시간과 요일에는 해당 학급 수업 메모를 바로 남길 수 있습니다.
           </p>
         </div>
 
@@ -540,12 +547,12 @@
     </div>
   </div>
 
-<!-- 업무(당직, 등교, 급식) 모달: 기본은 보기, ＋ 등록·수정을 누르면 편집 -->
+<!-- 업무(당직근무, 등교, 급식) 모달: 기본은 보기, ＋ 등록·수정을 누르면 편집 -->
   <div id="dutyModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-2 sm:p-4">
     <div class="theme-card w-full max-w-2xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-3">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div>
-          <h3 id="dutyTitle" class="text-lg font-bold font-display-theme">🚩 업무(당직, 등교, 급식)</h3>
+          <h3 id="dutyTitle" class="text-lg font-bold font-display-theme">🚩 업무(당직근무, 등교, 급식)</h3>
           <p id="dutyDesc" class="text-xs" style="color: var(--text-muted);"></p>
         </div>
         <div id="dutyHeaderBtns" class="flex items-center gap-2 flex-wrap"></div>
@@ -629,7 +636,7 @@
       { id: "rb_5", title: "하교 후 정리 및 퇴근 준비", start: "17:20", end: "18:00", emoji: "🧹", kind: "routine" }
     ];
     const DEFAULT_DUTY_TYPES = [
-      { id: "dt_night", name: "당직", emoji: "🌙", start: "17:00", end: "18:00", note: "" },
+      { id: "dt_night", name: "당직근무", emoji: "🌙", start: "17:00", end: "18:00", note: "" },
       { id: "dt_morning", name: "등교맞이", emoji: "🎒", start: "07:50", end: "08:20", note: "" },
       { id: "dt_lunch", name: "급식지도", emoji: "🍚", start: "12:50", end: "13:30", note: "" }
     ];
@@ -782,6 +789,10 @@
     }
 
     const WD = ["일", "월", "화", "수", "목", "금", "토"];
+    function migrateDutyNames() {
+      (state.dutyTypes || []).forEach((t) => { if (t.name === "당직") t.name = "당직근무"; });
+      (state.scheduledDuties || []).forEach((d) => { if (d.type === "당직") d.type = "당직근무"; });
+    }
     function dutyTypes() { return state.dutyTypes && state.dutyTypes.length ? state.dutyTypes : (state.dutyTypes = DEFAULT_DUTY_TYPES.map((t) => ({ ...t }))); }
     function typeBg(name) { const i = dutyTypes().findIndex((t) => t.name === name); return TYPE_BG[(i < 0 ? 0 : i) % TYPE_BG.length]; }
     function dutyEmoji(t) {
@@ -806,6 +817,7 @@
 
     function renderRoutineBlocks() {
       const grid = document.getElementById("routineBlocksGrid");
+      if (!grid) return;
       const blocks = state.routineBlocks || [];
       if (!blocks.length) {
         grid.innerHTML = `<span style="color: var(--text-muted);" class="text-xs py-1">등록된 일정만들기 블록이 없습니다. 우측 상단 <strong>+ 일정만들기</strong>로 추가해 보세요.</span>`;
@@ -856,6 +868,8 @@
       });
       closeRoutineBlockModal();
       renderRoutineBlocks();
+      renderTodos(dateStr);
+      renderQuote(dateStr);
       persist();
     }
 
@@ -959,7 +973,12 @@
       }
       wrap.classList.remove("hidden");
       textEl.innerHTML = duties
-        .map((d) => `<span class="inline-block mr-3">${dutyEmoji(d.type)} <strong>${escapeHtmlText(d.type)}</strong> (${d.start}~${d.end})${d.note ? ` · ${escapeHtmlText(d.note)}` : ""}</span>`)
+        .map((d) => `<div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5" style="line-height: 1.7; letter-spacing: 0.02em;">
+          <span class="text-xl">${dutyEmoji(d.type)}</span>
+          <strong class="text-base">${escapeHtmlText(d.type)}</strong>
+          <span class="text-sm font-bold" style="color: var(--text-muted);">⏰ ${d.start} ~ ${d.end}</span>
+          ${d.note ? `<span class="text-sm text-accent font-bold">📍 ${escapeHtmlText(d.note)}</span>` : ""}
+        </div>`)
         .join("");
     }
 
@@ -1567,6 +1586,82 @@
         + `<div class="pt-1"><div class="text-xs font-bold mb-1">🎌 자동 적용되는 공휴일 (앞으로 6개)</div>${hol || '<span class="text-xs" style="color: var(--text-muted);">등록된 공휴일 데이터가 없어요.</span>'}<p class="text-[10px] mt-1" style="color: var(--text-muted);">공휴일 데이터는 2026~2027년까지 들어 있어요. 임시공휴일이나 그 이후 연도는 직접 등록하세요. 공휴일에 수업을 하면 <b>✅ 수업하는 날</b>로 등록해요.</p></div>`;
     }
 
+    // ───────── 오늘의 업무(할 일) · 오늘의 명언 ─────────
+    const QUOTES = [
+      ["천 리 길도 한 걸음부터.", "속담"], ["시작이 반이다.", "속담"], ["티끌 모아 태산.", "속담"], ["공든 탑이 무너지랴.", "속담"],
+      ["낙숫물이 댓돌을 뚫는다.", "속담"], ["백지장도 맞들면 낫다.", "속담"], ["고생 끝에 낙이 온다.", "속담"], ["급할수록 돌아가라.", "속담"],
+      ["쇠뿔도 단김에 빼라.", "속담"], ["원숭이도 나무에서 떨어진다.", "속담 · 실수해도 괜찮아요"], ["가는 말이 고와야 오는 말이 곱다.", "속담"],
+      ["말 한마디로 천 냥 빚을 갚는다.", "속담"], ["로마는 하루아침에 이루어지지 않았다.", "서양 속담"], ["우공이산 — 꾸준히 하면 산도 옮길 수 있다.", "고사성어"],
+      ["아는 것이 힘이다.", "프랜시스 베이컨"], ["교육은 세상을 바꾸는 데 쓸 수 있는 가장 강력한 무기이다.", "넬슨 만델라"],
+      ["가르치는 것은 두 번 배우는 것이다.", "조제프 주베르"], ["배우고 때때로 익히면 또한 기쁘지 아니한가.", "공자, 《논어》"],
+      ["세 사람이 길을 가면 그중에 반드시 나의 스승이 있다.", "공자, 《논어》"], ["배우기만 하고 생각하지 않으면 얻는 것이 없고, 생각만 하고 배우지 않으면 위태롭다.", "공자, 《논어》"],
+      ["교육은 삶을 위한 준비가 아니라 삶 그 자체이다.", "존 듀이"], ["상상력은 지식보다 중요하다.", "알베르트 아인슈타인"],
+      ["혼자서는 작은 일밖에 할 수 없지만, 함께하면 많은 일을 할 수 있다.", "헬렌 켈러"], ["오늘 할 수 있는 일을 내일로 미루지 마라.", "벤저민 프랭클린"],
+      ["오늘의 작은 인내가 아이들에게는 큰 배움이 됩니다.", "TeacherFlow 응원"], ["완벽한 수업보다 아이를 바라보는 따뜻한 눈빛이 더 오래 남습니다.", "TeacherFlow 응원"],
+      ["서두르지 않아도 괜찮아요. 아이들은 선생님의 속도를 닮습니다.", "TeacherFlow 응원"], ["오늘 하루도 충분히 잘하고 계십니다.", "TeacherFlow 응원"],
+      ["쉬는 시간의 숨 한 번이 다음 수업의 여유를 만듭니다.", "TeacherFlow 응원"], ["모든 아이는 자기만의 계절에 꽃을 피웁니다.", "TeacherFlow 응원"],
+      ["실수는 배움의 다른 이름입니다.", "TeacherFlow 응원"], ["내가 건넨 한마디가 누군가에게는 오래 기억되는 하루가 됩니다.", "TeacherFlow 응원"],
+      ["힘든 날에는 오늘 웃게 해 준 아이 한 명만 떠올려 봐요.", "TeacherFlow 응원"], ["정리되지 않은 책상도, 서둘러 먹은 점심도 괜찮아요. 오늘도 수고했어요.", "TeacherFlow 응원"],
+      ["계획대로 되지 않은 날에도 아이들은 배우고 있습니다.", "TeacherFlow 응원"], ["질문을 환영하는 교실이 생각을 키웁니다.", "TeacherFlow 응원"],
+      ["칭찬은 구체적일수록 힘이 큽니다.", "TeacherFlow 응원"], ["기다림도 가르침입니다.", "TeacherFlow 응원"],
+      ["작은 습관이 쌓여 교실의 분위기가 됩니다.", "TeacherFlow 응원"], ["오늘의 한 걸음이 학기의 큰 걸음이 됩니다.", "TeacherFlow 응원"],
+      ["아이들의 웃음소리는 교실의 가장 좋은 시계입니다.", "TeacherFlow 응원"], ["선생님의 평온함은 교실 전체로 번집니다.", "TeacherFlow 응원"],
+      ["할 일을 다 지우지 못해도 괜찮아요. 가장 중요한 한 가지만 해도 좋은 하루예요.", "TeacherFlow 응원"], ["점심시간 10분, 따뜻한 차 한 잔의 여유를 가져 보세요.", "TeacherFlow 응원"],
+      ["오늘 해낸 일을 먼저 세어 보세요.", "TeacherFlow 응원"], ["아이에게 필요한 것은 완벽한 답이 아니라 믿어 주는 어른입니다.", "TeacherFlow 응원"],
+      ["배움이 느린 아이는 깊이 배우는 중일지도 모릅니다.", "TeacherFlow 응원"], ["퇴근길에는 교실 일을 교실에 두고 가볍게 걸어 보아요.", "TeacherFlow 응원"],
+      ["함께 일하는 동료 선생님께 오늘 고맙다는 말을 건네 보세요.", "TeacherFlow 응원"], ["좋은 수업은 좋은 질문에서 시작됩니다.", "TeacherFlow 응원"],
+      ["오늘의 피곤함은 아이들을 위해 쓴 정성의 흔적입니다.", "TeacherFlow 응원"], ["작은 성장에 크게 기뻐해 주는 사람이 선생님입니다.", "TeacherFlow 응원"],
+      ["스스로에게도 아이들에게 하듯 따뜻한 말을 건네 주세요.", "TeacherFlow 응원"]
+    ];
+    function renderQuote(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const day = Math.floor(Date.UTC(y, m - 1, d) / 86400000), n = QUOTES.length;
+      const gcd = (a, b) => (b ? gcd(b, a % b) : a), mul = [11, 13, 17, 19].find((k) => gcd(k, n) === 1);
+      const q = QUOTES[((day * mul) % n + n) % n];
+      document.getElementById("quoteText").textContent = `“${q[0]}”`;
+      document.getElementById("quoteAuthor").textContent = `— ${q[1]}`;
+    }
+
+    function currentDateStr() { return document.getElementById("selectedDate").value || todayISO(); }
+    function addTodo() {
+      const inp = document.getElementById("todoInput"), t = inp.value.trim();
+      if (!t) return;
+      const d = getDay(currentDateStr());
+      (d.todos = d.todos || []).push({ id: "td_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: t, done: false });
+      inp.value = ""; persist(); renderAll(); inp.focus();
+    }
+    function toggleTodo(id) { const t = (getDay(currentDateStr()).todos || []).find((x) => x.id === id); if (t) { t.done = !t.done; persist(); renderAll(); } }
+    function deleteTodo(id) { const d = getDay(currentDateStr()); d.todos = (d.todos || []).filter((x) => x.id !== id); persist(); renderAll(); }
+    function carryOverTodos(fromDate) {
+      const d = getDay(currentDateStr()), src = (state.days[fromDate] && state.days[fromDate].todos) || [];
+      const have = new Set((d.todos || []).map((x) => x.text));
+      src.filter((x) => !x.done && !have.has(x.text)).forEach((x) => (d.todos = d.todos || []).push({ id: "td_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: x.text, done: false }));
+      persist(); renderAll();
+    }
+    function renderTodos(dateStr) {
+      const E = escapeHtmlText, day = getDay(dateStr), doneSet = new Set(day.doneIds || []);
+      const duties = getDutiesForDate(dateStr).slice().sort((a, b) => toMin(a.start) - toMin(b.start));
+      const todos = day.todos || [];
+      const box = (checked, onchange, inner, extra) => `<label class="flex items-center gap-3 p-3 rounded-2xl cursor-pointer" style="${extra}">
+        <input type="checkbox" ${checked ? "checked" : ""} onchange="${onchange}" class="w-6 h-6 shrink-0 cursor-pointer" style="accent-color: var(--accent);" />${inner}</label>`;
+      let html = duties.map((du) => { const id = `sched_duty_${du.id}`, done = doneSet.has(id);
+        return box(done, `toggleDone('${id}')`, `<span class="text-2xl shrink-0">${dutyEmoji(du.type)}</span>
+          <span class="flex-1 min-w-0" style="${done ? "opacity:.55;text-decoration:line-through;" : ""}"><span class="font-bold text-[15px]">${E(du.type)}</span>
+          <span class="block text-xs" style="color: var(--text-muted);">⏰ ${du.start} ~ ${du.end}${du.note ? ` · 📍 ${E(du.note)}` : ""}</span></span>`, `background:${typeBg(du.type)};`); }).join("");
+      html += todos.map((t) => box(t.done, `toggleTodo('${t.id}')`, `<span class="flex-1 min-w-0 text-[15px] leading-snug" style="${t.done ? "opacity:.55;text-decoration:line-through;" : ""}">${E(t.text)}</span>
+          <button type="button" onclick="event.preventDefault();deleteTodo('${t.id}')" class="shrink-0 w-8 h-8 rounded-full text-sm font-bold text-rose-700 cursor-pointer" style="background:#fff;" aria-label="삭제">✕</button>`, "background: var(--bg-subtle); border: 1px solid var(--border-soft);")).join("");
+      document.getElementById("todoList").innerHTML = html || `<div class="text-center py-5"><div class="text-4xl mb-1">🐥</div><div class="text-sm" style="color: var(--text-muted);">오늘 등록된 업무가 없어요.<br>위 칸에 적고 Enter를 눌러 추가해 보세요.</div></div>`;
+      const total = duties.length + todos.length, done = duties.filter((du) => doneSet.has(`sched_duty_${du.id}`)).length + todos.filter((t) => t.done).length;
+      document.getElementById("todoCount").textContent = `${done} / ${total} 완료`;
+      // 지난 미완료 업무 가져오기 (최근 7일 이내)
+      let carry = "";
+      for (let i = 1; i <= 7; i++) {
+        const prev = addDaysISO(dateStr, -i), left = ((state.days[prev] && state.days[prev].todos) || []).filter((x) => !x.done && !todos.some((y) => y.text === x.text));
+        if (left.length) { carry = `<button type="button" onclick="carryOverTodos('${prev}')" class="w-full py-2.5 rounded-2xl text-sm font-bold theme-subtle cursor-pointer">📥 ${fmtMD(prev)}의 미완료 업무 ${left.length}개 가져오기</button>`; break; }
+      }
+      document.getElementById("todoCarry").innerHTML = carry;
+    }
+
     // ───────── 수업 변동 (평소 시간표는 유지, 바뀐 날만 따로 기록) ─────────
     const CHG_KINDS = [["move", "🔁", "날짜·교시 이동"], ["cancel", "🚫", "휴강"], ["replace", "✏️", "과목·학반 변경"], ["add", "➕", "보강(추가)"]];
     let chgForm = { kind: "move", period: 0, period2: 0 };
@@ -1842,7 +1937,7 @@
       persist(); closeSlotModal(); renderTimetableModal(); renderAll();
     }
 
-    // ───────── 업무(당직, 등교, 급식) ─────────
+    // ───────── 업무(당직근무, 등교, 급식) ─────────
     let dutyEdit = false;
 
     function openDutyModal() { dutyEdit = false; renderDutyModal(); document.getElementById("dutyModal").classList.remove("hidden"); }
@@ -1851,7 +1946,7 @@
 
     function renderDutyModal() {
       const E = escapeHtmlText, btn = "px-4 py-1.5 rounded-xl text-xs font-bold cursor-pointer";
-      document.getElementById("dutyTitle").textContent = dutyEdit ? "🌈 업무 등록·수정" : "🐣 업무(당직, 등교, 급식)";
+      document.getElementById("dutyTitle").textContent = dutyEdit ? "🌈 업무 등록·수정" : "🐣 업무(당직근무, 등교, 급식)";
       document.getElementById("dutyDesc").textContent = dutyEdit ? "＋ 업무 추가를 누르거나 ✏️ 수정을 눌러 날짜·시간을 정해 두세요. 한 번 정한 시간은 다음에도 자동으로 채워져요." : "등록한 업무가 날짜에 맞춰 시간 흐름에 자동으로 나타나요.";
       document.getElementById("dutyHeaderBtns").innerHTML = dutyEdit
         ? `<button type="button" onclick="openDutyForm()" class="${btn} btn-accent">＋ 업무 추가</button><button type="button" onclick="setDutyEdit(false)" class="${btn} theme-subtle">← 업무 보기</button><button type="button" onclick="closeDutyModal()" class="${btn} theme-subtle">닫기 ✕</button>`
@@ -1867,7 +1962,7 @@
         </div>`;
       const sec = (title, list) => list.length ? `<div><div class="text-xs font-bold mb-1.5">${title}</div><div class="space-y-1.5">${list.map(row).join("")}</div></div>` : "";
       const html = sec("🌼 매주 반복 업무", repeat) + sec("🍀 날짜 지정 업무 (예정)", single.filter((d) => d.date >= today)) + sec("🐾 지난 업무", single.filter((d) => d.date < today).reverse());
-      document.getElementById("dutyListBox").innerHTML = html || `<div class="text-center py-6"><div class="text-5xl mb-2">🐥</div><div class="text-sm" style="color: var(--text-muted);">아직 등록된 업무가 없어요.<br>위의 <b>＋ 등록·수정</b>으로 🌙 당직, 🎒 등교맞이, 🍚 급식지도를 등록해 보세요!</div></div>`;
+      document.getElementById("dutyListBox").innerHTML = html || `<div class="text-center py-6"><div class="text-5xl mb-2">🐥</div><div class="text-sm" style="color: var(--text-muted);">아직 등록된 업무가 없어요.<br>위의 <b>＋ 등록·수정</b>으로 🌙 당직근무, 🎒 등교맞이, 🍚 급식지도를 등록해 보세요!</div></div>`;
     }
 
     let dutyForm = { id: null, mode: "date", dates: [], days: new Set(), type: "", emoji: "🌟", isNew: false };
@@ -1941,7 +2036,7 @@
         if (!type) return alert("새 업무 이름을 입력해 주세요.");
         if (types.some((t) => t.name === type)) return alert("같은 이름의 업무가 이미 있어요. 목록에서 골라 주세요.");
       }
-      if (!type) return alert("업무를 골라 주세요. (당직, 등교맞이, 급식지도 또는 ➕ 추가)");
+      if (!type) return alert("업무를 골라 주세요. (당직근무, 등교맞이, 급식지도 또는 ➕ 추가)");
       const start = document.getElementById("dutyStartInput").value, end = document.getElementById("dutyEndInput").value;
       const note = document.getElementById("dutyNoteInput").value.trim();
       if (!start || !end) return alert("시작·종료 시각을 입력해 주세요.");
@@ -2024,7 +2119,7 @@
       const hh = String(now.getHours()).padStart(2, "0");
       const mm = String(now.getMinutes()).padStart(2, "0");
       const ss = String(now.getSeconds()).padStart(2, "0");
-      document.getElementById("liveClockBadge").textContent = `🕒 ${hh}:${mm}:${ss}`;
+      document.getElementById("liveClockBadge").innerHTML = `<span class="hidden sm:inline">🕒 </span>${hh}:${mm}<span class="hidden sm:inline">:${ss}</span>`;
 
       const tStr = todayISO();
       const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -2043,6 +2138,7 @@
 
     loadSaved();
     loadRoster();
+    migrateDutyNames();
     document.getElementById("selectedDate").value = todayISO();
     updateAlarmLabel();
     setTheme(state.theme || "paper");
@@ -2057,7 +2153,7 @@
     booted = true;
   </script>
 
-  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 6.6) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
+  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 6.7) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
   <script type="module">
     const clean = (o) => JSON.parse(JSON.stringify(o));
     const gateReady = (ok, msg) => window.__gate && window.__gate.ready(ok, msg);
@@ -2102,7 +2198,7 @@
         const { st, dateStr, dayObj } = latest; latest = null;
         try {
           const now = new Date().toISOString();
-          await setDoc(U("planner", "settings"), clean({ version: "6.6", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
+          await setDoc(U("planner", "settings"), clean({ version: "6.7", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
           await setDoc(U("days", dateStr), clean({ ...dayObj, updatedAt: now }), { merge: true });
         } catch (err) { console.warn("저장 오류:", err); }
       }
@@ -2149,7 +2245,7 @@
             } else {
               state = { ...state, days: { ...cloudDays, ...state.days } };
             }
-            setTheme(state.theme); updateAlarmLabel(); persist(true);
+            migrateDutyNames(); setTheme(state.theme); updateAlarmLabel(); persist(true);
           }
           // 학생·출결 (동기화를 켠 경우)
           if (roster.sync === true) {
