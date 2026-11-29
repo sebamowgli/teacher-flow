@@ -2,8 +2,14 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TeacherFlow VERSION 6.7 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf7f2" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="TeacherFlow" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>TeacherFlow VERSION 7.0 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap');
@@ -76,7 +82,7 @@
 
     /* ── 가독성: 글자 크기·줄 간격·자간 ── */
     html { -webkit-text-size-adjust: 100%; }
-    body { font-size: 15.5px; line-height: 1.7; letter-spacing: 0.012em; word-break: keep-all; overflow-wrap: break-word; padding-bottom: env(safe-area-inset-bottom, 0px); }
+    body { font-size: 15.5px; line-height: 1.65; letter-spacing: 0.004em; word-break: keep-all; overflow-wrap: break-word; padding-bottom: env(safe-area-inset-bottom, 0px); }
     h1, h2, h3, h4 { line-height: 1.35; letter-spacing: 0; }
     .text-xs { font-size: 0.8125rem !important; line-height: 1.55 !important; }
     .text-sm { font-size: 0.9375rem !important; line-height: 1.6 !important; }
@@ -88,6 +94,16 @@
       input:not(#selectedDate):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
     }
     @media (min-width: 768px) { body { font-size: 16px; } }
+
+    /* ── 앱처럼: 하단 탭 바, 터치 반응 ── */
+    html, body { overscroll-behavior-y: none; }
+    button, select, summary, label { touch-action: manipulation; }
+    .tabbtn { transition: transform .12s ease, background .12s ease; }
+    .tabbtn:active { transform: scale(0.94); background: rgba(196,109,73,.10); }
+    @media (max-width: 767px) {
+      body { padding-bottom: calc(5.4rem + env(safe-area-inset-bottom, 0px)); }
+      .theme-card { border-radius: 22px; }
+    }
   </style>
 </head>
 <body class="min-h-screen pb-20" data-theme="paper">
@@ -97,7 +113,7 @@
     <div class="w-full max-w-sm text-center space-y-4 p-8 rounded-3xl bg-white shadow-lg">
       <div class="text-5xl">🍎</div>
       <h1 class="text-xl font-bold">TeacherFlow</h1>
-      <p class="text-xs" style="color:#8a7b6a;">버전 6.7 · 로그인한 나만 볼 수 있어요</p>
+      <p class="text-xs" style="color:#8a7b6a;">버전 7.0 · 로그인한 나만 볼 수 있어요</p>
       <p id="gateMsg" class="text-sm">로그인 상태를 확인하는 중…</p>
       <div id="gateForm" class="hidden space-y-2 text-left">
         <input id="gateEmail" type="email" autocomplete="username" placeholder="이메일" class="w-full p-3 rounded-xl border text-sm" style="border-color:#e2d6c4;" onkeydown="if(event.key==='Enter')document.getElementById('gatePw').focus()" />
@@ -120,67 +136,52 @@
     <button type="button" onclick="dismissAlarmBanner()" class="px-3 py-1.5 rounded-xl bg-amber-200 hover:bg-amber-300 text-xs font-bold cursor-pointer">확인</button>
   </div>
 
-  <!-- 최상단 헤더 -->
-  <header class="max-w-5xl mx-auto px-4 pt-6 pb-4">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div style="background: var(--accent-soft); border-color: var(--border-soft);" class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl border">
-          🍎
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-2xl font-bold font-display-theme tracking-tight">TeacherFlow</h1>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent); letter-spacing: 0.02em;">버전 6.7</span>
+  <!-- 최상단 헤더 (휴대폰에서는 위에 고정) -->
+  <header class="sticky top-0 z-30 md:static" style="background: color-mix(in srgb, var(--bg-page) 93%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding-top: env(safe-area-inset-top, 0px);">
+    <div class="max-w-5xl mx-auto px-4 pt-3 md:pt-6 pb-2 md:pb-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 md:gap-3 min-w-0">
+          <div style="background: var(--accent-soft); border-color: var(--border-soft);" class="w-9 h-9 md:w-11 md:h-11 rounded-2xl flex items-center justify-center text-xl md:text-2xl border shrink-0">🍎</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h1 class="text-xl md:text-2xl font-bold font-display-theme tracking-tight">TeacherFlow</h1>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">버전 7.0</span>
+            </div>
+            <p class="hidden sm:block text-xs" style="color: var(--text-muted);">여유로운 교사의 하루 일과 &amp; 수업 다이어리 🌱</p>
           </div>
-          <p class="text-xs" style="color: var(--text-muted);">여유로운 교사의 하루 일과 &amp; 수업 다이어리 🌱</p>
         </div>
+        <div id="authBox" class="flex items-center gap-1.5 text-xs shrink-0"></div>
       </div>
 
-      <div id="authBox" class="flex items-center gap-1.5 text-xs"></div>
-    </div>
-
-    <!-- 기능 칩 바 (맨 위에서 시간표 등록) -->
-    <div class="flex flex-wrap items-center gap-2 mt-4">
-      <button type="button" onclick="openTimetableModal()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer">
-        <span>🗓️</span>
-        <span>수업 시간표</span>
-      </button>
-
-      <button type="button" onclick="openChangeModal()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer">
-        <span>🔄</span>
-        <span>수업 변동</span>
-      </button>
-
-      <button type="button" onclick="openDutyModal()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer">
-        <span>🎒</span>
-        <span>업무(당직근무, 등교, 급식)</span>
-      </button>
-
-      <button type="button" onclick="openRosterManager()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer">
-        <span>👥</span>
-        <span>학급·학생 관리</span>
-      </button>
-
-      <button type="button" onclick="cycleAlarmLead()" id="alarmChipBtn" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer">
-        <span>🔔</span>
-        <span id="alarmLeadLabel">10분 전 알림</span>
-      </button>
+      <!-- 기능 칩 바 (태블릿·컴퓨터) -->
+      <div class="hidden md:flex flex-wrap items-center gap-2 mt-4">
+        <button type="button" onclick="openTimetableModal()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer"><span>🗓️</span><span>수업 시간표</span></button>
+        <button type="button" onclick="openChangeModal()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer"><span>🔄</span><span>수업 변동</span></button>
+        <button type="button" onclick="openDutyModal()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer"><span>🎒</span><span>업무(당직근무, 등교, 급식)</span></button>
+        <button type="button" onclick="openRosterManager()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer"><span>👥</span><span>학급·학생 관리</span></button>
+        <button type="button" onclick="cycleAlarmLead()" id="alarmChipBtn" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer"><span>🔔</span><span id="alarmLeadLabel">10분 전 알림</span></button>
+      </div>
     </div>
   </header>
 
+  <!-- 하단 탭 바 (휴대폰): 한 줄에 5개 -->
+  <nav id="appTabBar" class="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5" style="background: rgba(255,255,255,0.95); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid var(--border-soft); padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <button type="button" onclick="openTimetableModal()" class="tabbtn flex flex-col items-center justify-center gap-0.5 py-2 cursor-pointer"><span class="text-2xl leading-none">🗓️</span><span class="text-[11px] font-bold leading-tight">수업시간표</span></button>
+    <button type="button" onclick="openChangeModal()" class="tabbtn flex flex-col items-center justify-center gap-0.5 py-2 cursor-pointer"><span class="text-2xl leading-none">🔄</span><span class="text-[11px] font-bold leading-tight">수업변동</span></button>
+    <button type="button" onclick="openDutyModal()" class="tabbtn flex flex-col items-center justify-center gap-0.5 py-2 cursor-pointer"><span class="text-2xl leading-none">🎒</span><span class="text-[11px] font-bold leading-tight">업무</span></button>
+    <button type="button" onclick="openRosterManager()" class="tabbtn flex flex-col items-center justify-center gap-0.5 py-2 cursor-pointer"><span class="text-2xl leading-none">👥</span><span class="text-[11px] font-bold leading-tight">학생관리</span></button>
+    <button type="button" onclick="cycleAlarmLead()" class="tabbtn flex flex-col items-center justify-center gap-0.5 py-2 cursor-pointer"><span class="text-2xl leading-none">🔔</span><span class="text-[11px] font-bold leading-tight">정시알림<span id="alarmTabLabel" class="block text-[9px] font-normal text-accent">10분 전</span></span></button>
+  </nav>
+
   <!-- 당일 업무 안내 배너 -->
-  <section id="todayDutyBannerWrap" class="hidden max-w-5xl mx-auto px-4 mb-4">
-    <div style="border-left-color: var(--accent);" class="theme-card p-4 sm:p-5 border-l-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-start gap-3 flex-1 min-w-0">
-        <span class="text-3xl leading-none">🐣</span>
-        <div class="flex-1 min-w-0">
-          <div class="text-sm font-bold text-accent" style="letter-spacing: 0.04em;">오늘 업무 안내</div>
-          <div id="todayDutyListText" class="mt-2 space-y-2"></div>
-        </div>
+  <section id="todayDutyBannerWrap" class="max-w-5xl mx-auto px-4 mb-4">
+    <div class="theme-card p-4 sm:p-5">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-2xl leading-none">🐣</span>
+        <div class="text-base font-bold text-accent">오늘 업무 안내</div>
+        <button type="button" onclick="openDutyManage()" aria-label="업무 관리" class="ml-1 w-8 h-8 rounded-full btn-accent text-lg font-bold leading-none cursor-pointer">＋</button>
       </div>
-      <button type="button" onclick="openDutyModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-subtle border-accent-hover cursor-pointer">
-        업무 관리 →
-      </button>
+      <div id="todayDutyListText" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
     </div>
   </section>
 
@@ -199,56 +200,54 @@
         <div id="liveClockBadge" style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.14);" class="shrink-0 px-2.5 sm:px-3.5 py-1.5 rounded-full border text-xs font-mono font-bold whitespace-nowrap">00:00</div>
       </div>
 
-      <div class="mb-5">
-        <div class="text-xs md:text-sm" style="color: var(--text-hero-muted);">
-          오늘도 아이들과 함께하는 따뜻한 하루를 응원합니다 ☕ ✨
-        </div>
-        <h2 id="heroDateHeading" class="text-2xl md:text-3xl font-bold font-display-theme mt-1">
-          2026년 11월 27일 금요일
-        </h2>
+      <h2 id="heroDateHeading" class="text-xl sm:text-2xl md:text-3xl font-bold font-display-theme leading-snug">2026년 11월 27일 금요일</h2>
+      <div class="mt-1.5 text-sm" style="color: var(--text-hero-muted);">오늘도 아이들과 함께하는 따뜻한 하루를 응원합니다 ☕ ✨</div>
+
+      <div style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.12);" class="mt-3 mb-3 px-4 py-3 rounded-2xl border">
+        <p id="quoteText" class="font-display-theme text-base sm:text-lg leading-relaxed"></p>
+        <p id="quoteAuthor" class="text-sm mt-1 text-right" style="color: var(--text-hero-muted);"></p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-        <div style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.12);" class="p-4 rounded-2xl border">
-          <div class="flex items-center justify-between text-xs mb-1.5" style="color: var(--text-hero-muted);">
+      <div style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.12);" class="p-3 sm:p-4 rounded-2xl border mb-3">
+        <div class="flex items-center justify-between text-xs mb-1.5" style="color: var(--text-hero-muted);">
+          <span>🏅 오늘의 일과 발자취</span>
+          <span id="doneCountLabel">0 / 0 완료</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="progressPercentText" class="text-2xl sm:text-3xl font-bold font-display-theme shrink-0">0%</span>
+          <div class="flex-1 h-2.5 rounded-full bg-white/15 overflow-hidden">
+            <div id="progressBarFill" style="width: 0%; background: var(--accent);" class="h-full rounded-full transition-all duration-300"></div>
+          </div>
+          <span class="text-xs shrink-0 hidden sm:inline" style="color: var(--text-hero-muted);">달성 ☀️</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.12);" class="p-3 sm:p-4 rounded-2xl border">
+          <div class="flex items-center justify-between gap-1 flex-wrap text-[11px] sm:text-xs mb-1.5" style="color: var(--text-hero-muted);">
             <span>🐝 지금 이 시간</span>
             <span id="nowModeBadge">자유 시간</span>
           </div>
-          <div id="nowSlotTitle" class="text-base md:text-lg font-bold flex items-center gap-2">
+          <div id="nowSlotTitle" class="text-sm sm:text-base md:text-lg font-bold flex items-start gap-1.5 leading-snug">
             <span>☕</span>
             <span>여유로운 공강·휴식 시간입니다</span>
           </div>
         </div>
-
-        <div style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.12);" class="p-4 rounded-2xl border">
-          <div class="text-xs mb-1.5" style="color: var(--text-hero-muted);">⏳ 다음 예정 수업·일과</div>
-          <div id="nextSlotTitle" class="text-base md:text-lg font-bold flex items-center gap-2">
+        <div style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.12);" class="p-3 sm:p-4 rounded-2xl border">
+          <div class="text-[11px] sm:text-xs mb-1.5" style="color: var(--text-hero-muted);">⏳ 다음 예정 수업·일과</div>
+          <div id="nextSlotTitle" class="text-sm sm:text-base md:text-lg font-bold flex items-start gap-1.5 leading-snug">
             <span>🌙</span>
             <span>오늘 예정된 다음 수업·일정이 없습니다</span>
           </div>
         </div>
       </div>
-
-      <div style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.12);" class="p-4 rounded-2xl border">
-        <div class="flex items-center justify-between text-xs mb-2" style="color: var(--text-hero-muted);">
-          <span>🏅 오늘의 일과 발자취</span>
-          <span id="doneCountLabel">0 / 0 완료</span>
-        </div>
-        <div class="flex items-baseline gap-2 mb-2.5">
-          <span id="progressPercentText" class="text-3xl font-bold font-display-theme">0%</span>
-          <span class="text-xs" style="color: var(--text-hero-muted);">달성 ☀️</span>
-        </div>
-        <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
-          <div id="progressBarFill" style="width: 0%; background: var(--accent);" class="h-full rounded-full transition-all duration-300"></div>
-        </div>
-      </div>
     </div>
   </section>
 
-  <!-- 오늘의 업무(할 일) + 오늘의 명언 -->
+  <!-- 오늘의 업무(할 일) -->
   <section class="max-w-5xl mx-auto px-4 mb-5">
-    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
-      <div class="theme-card p-4 sm:p-5 md:col-span-3">
+    <div>
+      <div class="theme-card p-4 sm:p-5">
         <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
           <h3 class="text-lg font-bold font-display-theme flex items-center gap-2"><span>✅</span><span>오늘의 업무</span></h3>
           <span id="todoCount" class="text-sm font-bold text-accent">0 / 0</span>
@@ -259,11 +258,6 @@
         </div>
         <div id="todoList" class="space-y-2"></div>
         <div id="todoCarry" class="mt-3"></div>
-      </div>
-      <div id="dailyQuoteCard" class="theme-card p-4 sm:p-5 md:col-span-2 flex flex-col justify-center" style="background: var(--accent-soft);">
-        <div class="text-sm font-bold text-accent mb-2" style="letter-spacing: 0.04em;">💬 오늘의 명언</div>
-        <p id="quoteText" class="font-display-theme text-lg leading-relaxed" style="letter-spacing: 0.01em;"></p>
-        <p id="quoteAuthor" class="text-sm mt-2" style="color: var(--text-muted);"></p>
       </div>
     </div>
   </section>
@@ -764,6 +758,8 @@
     function updateAlarmLabel() {
       const lbl = document.getElementById("alarmLeadLabel");
       lbl.textContent = Number(state.alarmLead) === 0 ? "정시 알림" : `${state.alarmLead}분 전 알림`;
+      const tab = document.getElementById("alarmTabLabel");
+      if (tab) tab.textContent = Number(state.alarmLead) === 0 ? "정시" : `${state.alarmLead}분 전`;
     }
 
     function shiftDate(deltaDays) {
@@ -794,7 +790,14 @@
       (state.scheduledDuties || []).forEach((d) => { if (d.type === "당직") d.type = "당직근무"; });
     }
     function dutyTypes() { return state.dutyTypes && state.dutyTypes.length ? state.dutyTypes : (state.dutyTypes = DEFAULT_DUTY_TYPES.map((t) => ({ ...t }))); }
-    function typeBg(name) { const i = dutyTypes().findIndex((t) => t.name === name); return TYPE_BG[(i < 0 ? 0 : i) % TYPE_BG.length]; }
+    function typeBg(name) {
+      name = name || "";
+      if (name.includes("등교")) return "#dff1ff";
+      if (name.includes("급식")) return "#e3f6dc";
+      if (name.includes("당직")) return "#ffe7d1";
+      const i = dutyTypes().findIndex((t) => t.name === name);
+      return ["#fde7f3", "#fff4c9", "#ece6ff", "#e6f7f5"][Math.max(i, 0) % 4];
+    }
     function dutyEmoji(t) {
       t = t || "";
       const f = (state.dutyTypes || []).find((x) => x.name === t);
@@ -868,8 +871,6 @@
       });
       closeRoutineBlockModal();
       renderRoutineBlocks();
-      renderTodos(dateStr);
-      renderQuote(dateStr);
       persist();
     }
 
@@ -964,23 +965,17 @@
     }
 
     function renderTodayDutyBanner(dateStr) {
-      const wrap = document.getElementById("todayDutyBannerWrap");
-      const textEl = document.getElementById("todayDutyListText");
-      const duties = getDutiesForDate(dateStr);
-      if (!duties.length) {
-        wrap.classList.add("hidden");
-        return;
-      }
-      wrap.classList.remove("hidden");
-      textEl.innerHTML = duties
-        .map((d) => `<div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5" style="line-height: 1.7; letter-spacing: 0.02em;">
-          <span class="text-xl">${dutyEmoji(d.type)}</span>
-          <strong class="text-base">${escapeHtmlText(d.type)}</strong>
-          <span class="text-sm font-bold" style="color: var(--text-muted);">⏰ ${d.start} ~ ${d.end}</span>
-          ${d.note ? `<span class="text-sm text-accent font-bold">📍 ${escapeHtmlText(d.note)}</span>` : ""}
-        </div>`)
-        .join("");
+      const E = escapeHtmlText, textEl = document.getElementById("todayDutyListText");
+      const duties = getDutiesForDate(dateStr).slice().sort((a, b) => toMin(a.start) - toMin(b.start));
+      textEl.innerHTML = duties.length
+        ? duties.map((d) => `<div class="flex items-center gap-3 p-3 rounded-2xl" style="background:${typeBg(d.type)};">
+            <span class="w-10 h-10 rounded-full flex items-center justify-center text-2xl shrink-0" style="background: rgba(255,255,255,.75);">${dutyEmoji(d.type)}</span>
+            <div class="min-w-0"><div class="font-bold text-base leading-tight">${E(d.type)}</div>
+              <div class="text-sm font-bold" style="color: var(--text-muted);">⏰ ${d.start} ~ ${d.end}</div>
+              ${d.note ? `<div class="text-sm font-bold text-accent">📍 ${E(d.note)}</div>` : ""}</div></div>`).join("")
+        : `<div class="sm:col-span-2 lg:col-span-3 text-sm py-1" style="color: var(--text-muted);">오늘 등록된 업무가 없어요 🐥 ＋ 버튼으로 등록해 보세요.</div>`;
     }
+    function openDutyManage() { dutyEdit = true; renderDutyModal(); document.getElementById("dutyModal").classList.remove("hidden"); }
 
     function renderAll() {
       const dateStr = document.getElementById("selectedDate").value || todayISO();
@@ -991,6 +986,8 @@
 
       renderRoutineBlocks();
       renderTodayDutyBanner(dateStr);
+      renderTodos(dateStr);
+      renderQuote(dateStr);
 
       const entries = buildDayEntries(dateStr);
       const filter = document.getElementById("filterMode").value;
@@ -1587,41 +1584,393 @@
     }
 
     // ───────── 오늘의 업무(할 일) · 오늘의 명언 ─────────
-    const QUOTES = [
-      ["천 리 길도 한 걸음부터.", "속담"], ["시작이 반이다.", "속담"], ["티끌 모아 태산.", "속담"], ["공든 탑이 무너지랴.", "속담"],
-      ["낙숫물이 댓돌을 뚫는다.", "속담"], ["백지장도 맞들면 낫다.", "속담"], ["고생 끝에 낙이 온다.", "속담"], ["급할수록 돌아가라.", "속담"],
-      ["쇠뿔도 단김에 빼라.", "속담"], ["원숭이도 나무에서 떨어진다.", "속담 · 실수해도 괜찮아요"], ["가는 말이 고와야 오는 말이 곱다.", "속담"],
-      ["말 한마디로 천 냥 빚을 갚는다.", "속담"], ["로마는 하루아침에 이루어지지 않았다.", "서양 속담"], ["우공이산 — 꾸준히 하면 산도 옮길 수 있다.", "고사성어"],
-      ["아는 것이 힘이다.", "프랜시스 베이컨"], ["교육은 세상을 바꾸는 데 쓸 수 있는 가장 강력한 무기이다.", "넬슨 만델라"],
-      ["가르치는 것은 두 번 배우는 것이다.", "조제프 주베르"], ["배우고 때때로 익히면 또한 기쁘지 아니한가.", "공자, 《논어》"],
-      ["세 사람이 길을 가면 그중에 반드시 나의 스승이 있다.", "공자, 《논어》"], ["배우기만 하고 생각하지 않으면 얻는 것이 없고, 생각만 하고 배우지 않으면 위태롭다.", "공자, 《논어》"],
-      ["교육은 삶을 위한 준비가 아니라 삶 그 자체이다.", "존 듀이"], ["상상력은 지식보다 중요하다.", "알베르트 아인슈타인"],
-      ["혼자서는 작은 일밖에 할 수 없지만, 함께하면 많은 일을 할 수 있다.", "헬렌 켈러"], ["오늘 할 수 있는 일을 내일로 미루지 마라.", "벤저민 프랭클린"],
-      ["오늘의 작은 인내가 아이들에게는 큰 배움이 됩니다.", "TeacherFlow 응원"], ["완벽한 수업보다 아이를 바라보는 따뜻한 눈빛이 더 오래 남습니다.", "TeacherFlow 응원"],
-      ["서두르지 않아도 괜찮아요. 아이들은 선생님의 속도를 닮습니다.", "TeacherFlow 응원"], ["오늘 하루도 충분히 잘하고 계십니다.", "TeacherFlow 응원"],
-      ["쉬는 시간의 숨 한 번이 다음 수업의 여유를 만듭니다.", "TeacherFlow 응원"], ["모든 아이는 자기만의 계절에 꽃을 피웁니다.", "TeacherFlow 응원"],
-      ["실수는 배움의 다른 이름입니다.", "TeacherFlow 응원"], ["내가 건넨 한마디가 누군가에게는 오래 기억되는 하루가 됩니다.", "TeacherFlow 응원"],
-      ["힘든 날에는 오늘 웃게 해 준 아이 한 명만 떠올려 봐요.", "TeacherFlow 응원"], ["정리되지 않은 책상도, 서둘러 먹은 점심도 괜찮아요. 오늘도 수고했어요.", "TeacherFlow 응원"],
-      ["계획대로 되지 않은 날에도 아이들은 배우고 있습니다.", "TeacherFlow 응원"], ["질문을 환영하는 교실이 생각을 키웁니다.", "TeacherFlow 응원"],
-      ["칭찬은 구체적일수록 힘이 큽니다.", "TeacherFlow 응원"], ["기다림도 가르침입니다.", "TeacherFlow 응원"],
-      ["작은 습관이 쌓여 교실의 분위기가 됩니다.", "TeacherFlow 응원"], ["오늘의 한 걸음이 학기의 큰 걸음이 됩니다.", "TeacherFlow 응원"],
-      ["아이들의 웃음소리는 교실의 가장 좋은 시계입니다.", "TeacherFlow 응원"], ["선생님의 평온함은 교실 전체로 번집니다.", "TeacherFlow 응원"],
-      ["할 일을 다 지우지 못해도 괜찮아요. 가장 중요한 한 가지만 해도 좋은 하루예요.", "TeacherFlow 응원"], ["점심시간 10분, 따뜻한 차 한 잔의 여유를 가져 보세요.", "TeacherFlow 응원"],
-      ["오늘 해낸 일을 먼저 세어 보세요.", "TeacherFlow 응원"], ["아이에게 필요한 것은 완벽한 답이 아니라 믿어 주는 어른입니다.", "TeacherFlow 응원"],
-      ["배움이 느린 아이는 깊이 배우는 중일지도 모릅니다.", "TeacherFlow 응원"], ["퇴근길에는 교실 일을 교실에 두고 가볍게 걸어 보아요.", "TeacherFlow 응원"],
-      ["함께 일하는 동료 선생님께 오늘 고맙다는 말을 건네 보세요.", "TeacherFlow 응원"], ["좋은 수업은 좋은 질문에서 시작됩니다.", "TeacherFlow 응원"],
-      ["오늘의 피곤함은 아이들을 위해 쓴 정성의 흔적입니다.", "TeacherFlow 응원"], ["작은 성장에 크게 기뻐해 주는 사람이 선생님입니다.", "TeacherFlow 응원"],
-      ["스스로에게도 아이들에게 하듯 따뜻한 말을 건네 주세요.", "TeacherFlow 응원"]
-    ];
+    // 오늘의 명언 365개 (날짜마다 다르게 · 속담/고전/교육자의 말과 TeacherFlow 응원 문구)
+    const QUOTES = `
+너 자신을 알라|소크라테스
+검증되지 않은 삶은 살 가치가 없다|소크라테스
+내가 아는 것은 내가 아무것도 모른다는 사실뿐이다|소크라테스
+교육의 뿌리는 쓰지만 그 열매는 달다|아리스토텔레스
+가르칠 수 있다는 것은 안다는 것의 증거이다|아리스토텔레스
+희망은 깨어 있는 사람의 꿈이다|아리스토텔레스
+처음이 가장 중요한 부분이다|플라톤
+아이들의 배움은 강요가 아니라 놀이처럼 시작해야 한다|플라톤
+우리는 가르치면서 배운다|세네카
+어려워서 감히 하지 못하는 것이 아니라, 감히 하지 않기 때문에 어려운 것이다|세네카
+우리는 학교를 위해서가 아니라 삶을 위해 배운다|세네카
+잘 쓰기만 하면 인생은 충분히 길다|세네카
+정신은 채워야 할 그릇이 아니라 불을 붙여야 할 장작이다|플루타르코스
+교육의 모든 기술은 아이의 타고난 호기심을 깨우는 데 있다|아나톨 프랑스
+머리와 가슴과 손을 함께 기르는 것이 참된 교육이다|페스탈로치의 교육관
+놀이는 아이 발달의 가장 순수하고 정신적인 활동이다|프뢰벨
+나 스스로 할 수 있도록 도와주세요|마리아 몬테소리
+교육은 삶을 위한 준비가 아니라 삶 그 자체이다|존 듀이
+열정 없이 이루어진 위대한 일은 없다|랠프 월도 에머슨
+모든 사람은 어떤 점에서 나보다 낫다. 그 점에서 나는 그에게서 배운다|랠프 월도 에머슨
+상상력은 지식보다 중요하다|알베르트 아인슈타인
+학교에서 배운 것을 모두 잊은 뒤에 남는 것이 교육이다|알베르트 아인슈타인
+중요한 것은 질문을 멈추지 않는 것이다|알베르트 아인슈타인
+교육은 세상을 바꾸는 데 쓸 수 있는 가장 강력한 무기이다|넬슨 만델라
+한 명의 아이, 한 명의 교사, 한 권의 책, 한 자루의 펜이 세상을 바꿀 수 있습니다|말랄라 유사프자이
+혼자서는 작은 일밖에 할 수 없지만, 함께하면 많은 일을 할 수 있다|헬렌 켈러
+세상에서 가장 아름다운 것은 눈으로 볼 수 없고 마음으로 느껴야 한다|헬렌 켈러
+교육의 기능은 깊이 생각하고 비판적으로 생각하도록 가르치는 것이다|마틴 루터 킹 주니어
+지성에 인성을 더하는 것, 그것이 참된 교육의 목표이다|마틴 루터 킹 주니어
+평범한 교사는 말하고, 좋은 교사는 설명하며, 뛰어난 교사는 보여 주고, 위대한 교사는 영감을 준다|윌리엄 아서 워드
+교사는 영원에 영향을 미친다. 그 영향이 어디서 멈출지는 아무도 알 수 없다|헨리 애덤스
+우리는 뛰어난 교사에게 감사하지만, 인간적인 마음을 어루만져 준 교사에게는 깊이 감사한다|카를 융
+교사는 당신을 지혜의 집으로 들이는 대신 당신 자신의 마음의 문턱으로 이끈다|칼릴 지브란
+아이들은 저마다 신이 아직 인간에게 실망하지 않았다는 메시지를 안고 태어난다|라빈드라나트 타고르
+사람은 노력하는 한 방황한다|괴테
+아는 것만으로는 충분하지 않다. 적용해야 한다|괴테
+학교의 문을 여는 사람은 감옥의 문을 닫는다|빅토르 위고
+기회는 준비된 사람에게만 찾아온다|루이 파스퇴르
+누구에게도 무언가를 가르칠 수는 없다. 스스로 발견하도록 도울 뿐이다|갈릴레오 갈릴레이
+모든 사람에게 모든 것을 가르쳐라|코메니우스
+교육의 주된 목표는 새로운 것을 해낼 수 있는 사람을 길러 내는 것이다|장 피아제
+교육은 세상을 바꾸지 못하지만, 세상을 바꿀 사람들을 변화시킨다|파울로 프레이리
+배움에는 왕도가 없다|유클리드
+하루라도 책을 읽지 않으면 입안에 가시가 돋는다|안중근
+배우는 사람은 먼저 뜻을 세워야 한다|이이, 《격몽요결》
+천재는 1%의 영감과 99%의 노력으로 이루어진다|토머스 에디슨
+아는 것이 힘이다|프랜시스 베이컨
+가르치는 것은 두 번 배우는 것이다|조제프 주베르
+오늘 할 수 있는 일을 내일로 미루지 마라|벤저민 프랭클린
+지식에 대한 투자가 가장 높은 이자를 낸다|벤저민 프랭클린
+우리의 가장 큰 영광은 넘어지지 않는 데 있지 않고, 넘어질 때마다 일어서는 데 있다|올리버 골드스미스
+우리를 괴롭히는 것은 사물이 아니라 사물에 대한 우리의 생각이다|에픽테토스
+행동을 가로막는 장애물이 곧 행동을 나아가게 한다|마르쿠스 아우렐리우스
+오늘을 붙잡아라|호라티우스
+고난을 지나 별에 이른다|라틴어 격언
+천천히 서둘러라|라틴어 격언
+나는 스승에게서 많이 배웠고, 동료에게서 더 많이 배웠고, 제자에게서 가장 많이 배웠다|탈무드
+부끄러워하는 사람은 배울 수 없다|힐렐, 《미슈나》
+배우고 때때로 익히면 또한 기쁘지 아니한가|공자, 《논어》
+세 사람이 길을 가면 그중에 반드시 나의 스승이 있다|공자, 《논어》
+배우기만 하고 생각하지 않으면 얻는 것이 없고, 생각만 하고 배우지 않으면 위태롭다|공자, 《논어》
+옛것을 익히고 새것을 알면 스승이 될 만하다|공자, 《논어》
+아는 것을 안다고 하고 모르는 것을 모른다고 하는 것, 이것이 아는 것이다|공자, 《논어》
+아는 사람은 좋아하는 사람만 못하고, 좋아하는 사람은 즐기는 사람만 못하다|공자, 《논어》
+자기가 원하지 않는 일을 남에게 시키지 마라|공자, 《논어》
+허물이 있으면 고치기를 꺼리지 마라|공자, 《논어》
+아랫사람에게 묻는 것을 부끄러워하지 마라|공자, 《논어》
+교육에는 차별이 없어야 한다|공자, 《논어》
+군자는 화합하되 같아지지 않는다|공자, 《논어》
+군자는 말은 더디게 하고 행동은 민첩하게 하려 한다|공자, 《논어》
+멀리 내다보며 생각하지 않으면 반드시 가까운 근심이 생긴다|공자, 《논어》
+스스로 분발하지 않으면 깨우쳐 주지 않는다|공자, 《논어》
+덕이 있는 사람은 외롭지 않아 반드시 이웃이 있다|공자, 《논어》
+천 리 길도 한 걸음에서 시작된다|노자, 《도덕경》
+가장 좋은 것은 물과 같다. 물은 만물을 이롭게 하면서도 다투지 않는다|노자, 《도덕경》
+남을 아는 사람은 지혜롭고, 자신을 아는 사람은 밝다|노자, 《도덕경》
+자신을 이기는 사람이 진짜 강한 사람이다|노자, 《도덕경》
+만족할 줄 아는 사람이 부유한 사람이다|노자, 《도덕경》
+아홉 층 누대도 한 줌 흙을 쌓는 것에서 시작된다|노자, 《도덕경》
+큰 그릇은 늦게 이루어진다|노자, 《도덕경》
+부드러움이 단단함을 이긴다|노자, 《도덕경》
+천하의 영재를 얻어 가르치는 것이 군자의 세 번째 즐거움이다|맹자
+스스로 돌아보아 떳떳하다면 천만 명이 막아도 나는 가리라|맹자
+하늘이 큰일을 맡기려 할 때는 먼저 그 마음과 뜻을 단련시킨다|맹자
+우물 안 개구리에게는 바다를 말해 줄 수 없다|장자
+배움은 그만둘 수 없다|순자, 《권학》
+푸른색은 쪽풀에서 나왔지만 쪽풀보다 푸르다|순자, 《권학》
+날마다 새롭게, 나날이 새롭게, 또 날로 새롭게|《대학》
+널리 배우고, 자세히 묻고, 신중히 생각하고, 분명히 가리고, 독실하게 행하라|《중용》
+가르치는 것은 배움의 절반이다|《서경》
+가르치고 배우면서 서로 자란다|《예기》
+일 년의 계획은 곡식을 심는 것, 십 년의 계획은 나무를 심는 것, 평생의 계획은 사람을 기르는 것이다|관자
+맹모삼천 — 좋은 환경이 아이를 키운다|《열녀전》
+병아리와 어미 닭이 안팎에서 동시에 쪼아야 알이 깨어난다|《벽암록》
+백 번 듣는 것이 한 번 보는 것만 못하다|《한서》
+우공이산 — 꾸준히 하면 산도 옮길 수 있다|고사성어
+마부작침 — 도끼도 갈고 갈면 바늘이 된다|고사성어
+수적천석 — 떨어지는 물방울이 바위를 뚫는다|고사성어
+일취월장 — 날로 달로 나아간다|《시경》
+절차탁마 — 자르고 갈고 쪼고 닦듯 꾸준히 갈고닦는다|《시경》
+유비무환 — 미리 준비하면 근심이 없다|《서경》
+역지사지 — 상대의 처지에서 생각해 본다|《맹자》
+호연지기 — 넓고 큰 마음의 기운을 기른다|《맹자》
+칠전팔기 — 일곱 번 넘어져도 여덟 번 일어선다|일본 속담
+돌 위에서도 삼 년 — 참고 견디면 이룬다|일본 속담
+스승은 문으로 이끌 뿐, 수행은 각자의 몫이다|중국 속담
+물고기를 주면 하루를 살고, 물고기 잡는 법을 가르치면 평생을 산다|격언
+빨리 가려면 혼자 가고, 멀리 가려면 함께 가라|아프리카 속담
+아이 하나를 키우려면 온 마을이 필요하다|아프리카 속담
+나무를 심기에 가장 좋은 때는 20년 전이었고, 그다음으로 좋은 때는 바로 지금이다|격언
+천 리 길도 한 걸음부터|속담
+시작이 반이다|속담
+티끌 모아 태산|속담
+공든 탑이 무너지랴|속담
+낙숫물이 댓돌을 뚫는다|속담
+백지장도 맞들면 낫다|속담
+고생 끝에 낙이 온다|속담
+급할수록 돌아가라|속담
+쇠뿔도 단김에 빼라|속담
+원숭이도 나무에서 떨어진다. 실수해도 괜찮다|속담
+가는 말이 고와야 오는 말이 곱다|속담
+말 한마디로 천 냥 빚을 갚는다|속담
+세 살 버릇 여든까지 간다|속담
+우물을 파도 한 우물을 파라|속담
+아는 길도 물어 가라|속담
+될성부른 나무는 떡잎부터 알아본다|속담
+쥐구멍에도 볕 들 날 있다|속담
+지성이면 감천이다|속담
+뜻이 있는 곳에 길이 있다|속담
+구슬이 서 말이라도 꿰어야 보배다|속담
+윗물이 맑아야 아랫물이 맑다|속담
+열 번 찍어 안 넘어가는 나무 없다|속담
+돌다리도 두들겨 보고 건너라|속담
+하늘이 무너져도 솟아날 구멍이 있다|속담
+가랑비에 옷 젖는 줄 모른다|속담
+서당 개 삼 년이면 풍월을 읊는다|속담
+작은 고추가 더 맵다|속담
+하늘은 스스로 돕는 자를 돕는다|서양 속담
+로마는 하루아침에 이루어지지 않았다|서양 속담
+일찍 일어나는 새가 벌레를 잡는다|서양 속담
+오늘 하루도 아이들 곁에 있어 주셔서 고맙습니다|TeacherFlow 응원
+아이들은 선생님이 가르친 것보다 선생님이 보여 준 것을 더 오래 기억합니다|TeacherFlow 응원
+서두르지 않아도 괜찮아요. 아이들은 선생님의 속도를 닮습니다|TeacherFlow 응원
+오늘의 작은 인내가 아이에게는 큰 배움이 됩니다|TeacherFlow 응원
+완벽한 수업보다 아이를 바라보는 따뜻한 눈빛이 더 오래 남습니다|TeacherFlow 응원
+모든 아이는 자기만의 계절에 꽃을 피웁니다|TeacherFlow 응원
+실수는 배움의 다른 이름입니다|TeacherFlow 응원
+내가 건넨 한마디가 누군가에게는 오래 기억되는 하루가 됩니다|TeacherFlow 응원
+힘든 날에는 오늘 웃게 해 준 아이 한 명만 떠올려 봐요|TeacherFlow 응원
+정리되지 않은 책상도, 서둘러 먹은 점심도 괜찮아요. 오늘도 수고했어요|TeacherFlow 응원
+계획대로 되지 않은 날에도 아이들은 배우고 있습니다|TeacherFlow 응원
+질문을 환영하는 교실이 생각을 키웁니다|TeacherFlow 응원
+칭찬은 구체적일수록 힘이 큽니다|TeacherFlow 응원
+기다림도 가르침입니다|TeacherFlow 응원
+작은 습관이 쌓여 교실의 분위기가 됩니다|TeacherFlow 응원
+오늘의 한 걸음이 학기의 큰 걸음이 됩니다|TeacherFlow 응원
+아이들의 웃음소리는 교실의 가장 좋은 시계입니다|TeacherFlow 응원
+선생님의 평온함은 교실 전체로 번집니다|TeacherFlow 응원
+할 일을 다 지우지 못해도 괜찮아요. 가장 중요한 한 가지만 해도 좋은 하루예요|TeacherFlow 응원
+점심시간 10분, 따뜻한 차 한 잔의 여유를 가져 보세요|TeacherFlow 응원
+오늘 해낸 일을 먼저 세어 보세요|TeacherFlow 응원
+아이에게 필요한 것은 완벽한 답이 아니라 믿어 주는 어른입니다|TeacherFlow 응원
+배움이 느린 아이는 깊이 배우는 중일지도 모릅니다|TeacherFlow 응원
+퇴근길에는 교실 일을 교실에 두고 가볍게 걸어 보아요|TeacherFlow 응원
+함께 일하는 동료 선생님께 오늘 고맙다는 말을 건네 보세요|TeacherFlow 응원
+좋은 수업은 좋은 질문에서 시작됩니다|TeacherFlow 응원
+오늘의 피곤함은 아이들을 위해 쓴 정성의 흔적입니다|TeacherFlow 응원
+작은 성장에 크게 기뻐해 주는 사람이 선생님입니다|TeacherFlow 응원
+스스로에게도 아이들에게 하듯 따뜻한 말을 건네 주세요|TeacherFlow 응원
+월요일 아침, 아이들의 인사 한마디가 한 주를 열어 줍니다|TeacherFlow 응원
+한 주의 시작은 가볍게, 마음은 천천히 열어도 좋아요|TeacherFlow 응원
+화요일은 조금 지치는 날이지만, 그만큼 잘 해내고 있다는 뜻이에요|TeacherFlow 응원
+수요일, 한 주의 한가운데에서 잠시 숨을 고르세요|TeacherFlow 응원
+목요일의 피로는 금요일의 웃음을 위한 준비입니다|TeacherFlow 응원
+금요일 오후, 한 주를 버텨 낸 나에게 박수를 보내 주세요|TeacherFlow 응원
+주말에는 교실 생각을 잠시 내려놓고 쉬어도 괜찮아요|TeacherFlow 응원
+봄에는 새 학기의 설렘이 교실을 채웁니다|TeacherFlow 응원
+여름에는 땀 흘린 만큼 아이들도 자랍니다|TeacherFlow 응원
+가을에는 열매를 거두듯 한 학기의 노력을 돌아보세요|TeacherFlow 응원
+겨울에는 따뜻한 한마디가 교실의 난로가 됩니다|TeacherFlow 응원
+비 오는 날의 교실도 아이들과 함께라면 아늑합니다|TeacherFlow 응원
+맑은 날에는 창문을 열고 아이들과 함께 하늘을 바라보세요|TeacherFlow 응원
+시험 기간에도 아이의 마음을 먼저 살펴 주세요|TeacherFlow 응원
+점수보다 성장의 이야기를 먼저 들려주세요|TeacherFlow 응원
+조용한 아이의 작은 변화도 놓치지 않는 눈을 가지셨네요|TeacherFlow 응원
+에너지 넘치는 아이는 그만큼 큰 가능성을 품고 있습니다|TeacherFlow 응원
+말이 느린 아이에게는 기다려 주는 귀가 가장 큰 선물입니다|TeacherFlow 응원
+오늘 한 아이에게 이름을 불러 주며 인사해 보세요|TeacherFlow 응원
+아이의 장점을 세 가지만 찾아 적어 보세요|TeacherFlow 응원
+꾸중보다 먼저 이유를 물어봐 주는 어른이 되어 주세요|TeacherFlow 응원
+아이가 틀렸을 때 건네는 한마디가 다음 도전을 결정합니다|TeacherFlow 응원
+학부모님과의 통화는 걱정이 아니라 응원으로 시작해 보세요|TeacherFlow 응원
+상담은 해결책보다 먼저 들어 주는 일에서 시작됩니다|TeacherFlow 응원
+오늘의 수업이 마음에 들지 않았다면, 내일은 한 가지만 바꿔 보아요|TeacherFlow 응원
+수업이 잘 풀리지 않는 날도 성장의 한 장면입니다|TeacherFlow 응원
+아이들 앞에서 웃는 일은 생각보다 큰 용기입니다|TeacherFlow 응원
+교실의 작은 질서는 선생님의 일관된 다정함에서 나옵니다|TeacherFlow 응원
+정해진 진도보다 아이의 이해가 먼저입니다|TeacherFlow 응원
+오늘 하루도 교실을 지켜 준 선생님께 감사드립니다|TeacherFlow 응원
+선생님의 하루가 누군가의 인생에 좋은 장면으로 남습니다|TeacherFlow 응원
+따뜻한 인사 한마디가 아이의 아침을 바꿉니다|TeacherFlow 응원
+가끔은 수업을 멈추고 아이들과 눈을 맞춰 보세요|TeacherFlow 응원
+잘 쉬는 것도 교사의 중요한 업무입니다|TeacherFlow 응원
+물 한 잔 마시는 시간만큼은 온전히 나를 위해 쓰세요|TeacherFlow 응원
+점심을 천천히 먹는 것도 아이들을 위한 준비입니다|TeacherFlow 응원
+어깨를 한 번 펴고 깊게 숨 쉬어 보세요. 지금 충분히 잘하고 있어요|TeacherFlow 응원
+오늘 해결하지 못한 일은 내일의 내가 도와줄 거예요|TeacherFlow 응원
+완벽하지 않아도 진심은 아이들에게 닿습니다|TeacherFlow 응원
+힘들다고 느낀다면 그만큼 정성을 다했다는 뜻이에요|TeacherFlow 응원
+잠깐의 스트레칭이 오후 수업을 가볍게 해 줍니다|TeacherFlow 응원
+스스로를 칭찬하는 일에도 연습이 필요합니다|TeacherFlow 응원
+선생님의 건강이 교실의 건강입니다|TeacherFlow 응원
+오늘 웃은 횟수만큼 교실이 따뜻해졌을 거예요|TeacherFlow 응원
+지친 날에는 가장 쉬운 일부터 하나만 끝내 보세요|TeacherFlow 응원
+메모 한 줄이 내일의 나를 편안하게 해 줍니다|TeacherFlow 응원
+오늘의 기록이 학기말의 든든한 힘이 됩니다|TeacherFlow 응원
+작은 체크 표시 하나가 하루의 성취감을 만들어 줍니다|TeacherFlow 응원
+해야 할 일이 많을수록 우선순위 세 가지만 정해 보세요|TeacherFlow 응원
+업무는 나누고, 마음은 가볍게 가져 보세요|TeacherFlow 응원
+옆자리 동료의 한마디가 큰 힘이 되는 날이 있습니다|TeacherFlow 응원
+서로의 수업을 칭찬하는 학교는 아이들도 행복합니다|TeacherFlow 응원
+어려운 일은 혼자 끌어안지 말고 동료에게 나누어 보세요|TeacherFlow 응원
+함께 웃는 교무실이 교실을 밝게 합니다|TeacherFlow 응원
+선배 교사의 조언도, 후배 교사의 질문도 모두 배움입니다|TeacherFlow 응원
+오늘은 누군가의 든든한 동료가 되어 주세요|TeacherFlow 응원
+회의가 길어져도 아이들을 향한 마음은 같습니다|TeacherFlow 응원
+행사 준비로 바쁜 날일수록 아이들의 웃음을 떠올려 보세요|TeacherFlow 응원
+아이들이 자라는 모습을 지켜보는 일은 교사만의 특별한 기쁨입니다|TeacherFlow 응원
+졸업식에서 흘리는 눈물은 그동안 쏟은 사랑의 크기입니다|TeacherFlow 응원
+새 학기에는 이름 하나하나를 천천히 불러 주세요|TeacherFlow 응원
+첫 만남의 따뜻한 한마디가 일 년을 좌우합니다|TeacherFlow 응원
+교실 문을 열 때마다 새로운 하루가 시작됩니다|TeacherFlow 응원
+아이들은 오늘 선생님의 표정부터 읽습니다. 가볍게 웃어 보세요|TeacherFlow 응원
+오늘 수업의 목표 하나만 또렷하게 가져가 보세요|TeacherFlow 응원
+수업의 첫 3분이 하루 수업의 분위기를 만듭니다|TeacherFlow 응원
+쉬운 질문 하나가 조용한 교실을 깨웁니다|TeacherFlow 응원
+정답보다 생각의 과정을 칭찬해 주세요|TeacherFlow 응원
+모둠 활동에서 맡은 역할이 아이에게 자신감을 줍니다|TeacherFlow 응원
+아이에게 선택권을 주면 책임감도 함께 자랍니다|TeacherFlow 응원
+작은 성공 경험이 아이를 다음 도전으로 이끕니다|TeacherFlow 응원
+느리게 가는 아이 곁에 함께 걸어 주는 것이 교육입니다|TeacherFlow 응원
+눈높이를 맞추려 몸을 낮추는 순간, 마음의 거리도 줄어듭니다|TeacherFlow 응원
+아이들의 이야기에 귀 기울이면 교실이 더 단단해집니다|TeacherFlow 응원
+잘한 점을 먼저 말하고, 고칠 점은 다정하게 말해 주세요|TeacherFlow 응원
+하루 한 번, 모든 아이와 눈을 맞춰 보세요|TeacherFlow 응원
+오늘 만난 아이들 중 가장 조용했던 아이에게 한마디 건네 보세요|TeacherFlow 응원
+교실의 규칙은 믿음 위에서 가장 잘 지켜집니다|TeacherFlow 응원
+아이들은 어른의 말보다 어른의 태도를 더 잘 배웁니다|TeacherFlow 응원
+시간표는 계획이지만 아이들의 하루는 이야기입니다|TeacherFlow 응원
+변동이 생긴 날에도 침착한 선생님이 가장 든든합니다|TeacherFlow 응원
+예상 못한 일이 생겨도 아이들과 함께라면 괜찮습니다|TeacherFlow 응원
+바쁜 하루 속에서도 잠깐의 미소를 잊지 마세요|TeacherFlow 응원
+급식 지도 시간, 아이들의 건강한 한 끼를 지켜 주셔서 고맙습니다|TeacherFlow 응원
+등교 시간의 환한 인사가 아이들의 하루를 밝혀 줍니다|TeacherFlow 응원
+당직 근무로 학교를 지키는 밤, 오늘도 수고 많으셨습니다|TeacherFlow 응원
+눈에 띄지 않는 업무도 아이들의 안전한 하루를 만듭니다|TeacherFlow 응원
+작은 정리 하나가 내일의 여유를 만듭니다|TeacherFlow 응원
+꾸준함은 재능보다 오래 빛납니다|TeacherFlow 응원
+오늘의 노력은 아이들의 내일 속에서 자랍니다|TeacherFlow 응원
+한 번에 모든 걸 바꾸려 하지 말고, 오늘 하나만 바꿔 보세요|TeacherFlow 응원
+어제보다 한 뼘 더 자란 나를 칭찬해 주세요|TeacherFlow 응원
+배우는 교사의 모습이 아이들에게 가장 좋은 수업입니다|TeacherFlow 응원
+좋은 교사는 완성된 사람이 아니라 계속 배우는 사람입니다|TeacherFlow 응원
+고민하는 하루도 좋은 교사로 가는 길 위에 있습니다|TeacherFlow 응원
+교실은 작아도 그 안의 가능성은 끝이 없습니다|TeacherFlow 응원
+오늘의 수고가 언젠가 아이의 환한 기억으로 돌아옵니다|TeacherFlow 응원
+선생님의 따뜻한 마음은 보이지 않아도 아이들에게 전해집니다|TeacherFlow 응원
+아이들의 성장은 조용하지만 분명하게 일어나고 있습니다|TeacherFlow 응원
+괜찮아요. 오늘 하루도 충분히 의미 있었습니다|TeacherFlow 응원
+쉬는 날에는 마음껏 쉬어도 좋은 선생님입니다|TeacherFlow 응원
+방학은 아이들뿐 아니라 선생님을 위한 선물이기도 합니다|TeacherFlow 응원
+충분히 쉬어야 다시 따뜻하게 웃을 수 있습니다|TeacherFlow 응원
+좋아하는 음악 한 곡으로 오후의 에너지를 채워 보세요|TeacherFlow 응원
+오늘 하루 중 가장 좋았던 순간 하나를 떠올려 보세요|TeacherFlow 응원
+감사할 일 한 가지를 적어 보면 마음이 가벼워집니다|TeacherFlow 응원
+아이들의 그림 한 장, 편지 한 줄이 가장 큰 보상일 때가 있습니다|TeacherFlow 응원
+선생님이라는 이름에는 수없이 많은 보이지 않는 노력이 담겨 있습니다|TeacherFlow 응원
+오늘도 누군가의 첫 번째 응원자가 되어 주셔서 감사합니다|TeacherFlow 응원
+아이들의 가능성을 믿는 마음이 교육의 시작입니다|TeacherFlow 응원
+조금 느려도 방향이 맞다면 괜찮습니다|TeacherFlow 응원
+오늘은 나에게도 다정한 선생님이 되어 주세요|TeacherFlow 응원
+배움에는 나이가 없다|격언
+책 속에 길이 있다|격언
+배움의 길에 늦은 때란 없다|격언
+작은 물방울이 모여 바다를 이룬다|격언
+일곱 번 재고 한 번 자른다|격언
+스승의 그림자도 밟지 않는다|속담
+아이 앞에서는 물도 함부로 못 마신다|속담
+뿌린 대로 거둔다|속담
+콩 심은 데 콩 나고 팥 심은 데 팥 난다|속담
+첫술에 배부르랴|속담
+실패는 성공의 어머니|속담
+어릴 때 배운 것은 돌에 새긴 글씨와 같다|아랍 속담
+들은 것은 잊어버리고, 본 것은 기억하며, 직접 해 본 것은 이해한다|중국 속담
+쉬지 않고 걸어가는 거북이가 결국 이긴다|이솝 우화
+가장 어두운 밤도 끝나고 해는 떠오른다|빅토르 위고
+가장 어두운 때는 동트기 직전이다|토머스 풀러
+칭찬은 고래도 춤추게 한다|켄 블랜차드
+어린이는 어른의 아버지다|윌리엄 워즈워스
+인생은 짧고 예술은 길다|히포크라테스
+세상에서 가장 아름다운 소리는 아이들이 책 읽는 소리라고 하지요. 오늘도 그 소리를 지켜 주셔서 감사합니다|TeacherFlow 응원
+책 한 권을 함께 읽는 십 분이 아이들의 하루를 바꿉니다|TeacherFlow 응원
+미술 시간의 서툰 그림에도 아이의 마음이 담겨 있습니다|TeacherFlow 응원
+체육 시간의 땀방울이 아이들의 마음도 단단하게 합니다|TeacherFlow 응원
+음악 시간의 작은 합창이 교실을 하나로 이어 줍니다|TeacherFlow 응원
+청소 시간에 함께 걸레질하는 선생님의 모습을 아이들은 오래 기억합니다|TeacherFlow 응원
+점심시간 급식실에서 건네는 따뜻한 한마디가 아이들의 오후를 환하게 합니다|TeacherFlow 응원
+방과후 교실에서 만나는 아이들은 또 다른 얼굴을 보여 줍니다|TeacherFlow 응원
+복도에서 마주친 아이에게 건넨 인사가 하루를 따뜻하게 만듭니다|TeacherFlow 응원
+안전한 하루를 지키는 일은 눈에 띄지 않아도 가장 소중한 수업입니다|TeacherFlow 응원
+월말에 쌓인 서류도 하나씩 하면 끝이 보입니다|TeacherFlow 응원
+연수에서 배운 한 가지를 내일 교실에서 시도해 보세요|TeacherFlow 응원
+생활기록은 아이를 평가하는 글이 아니라 아이를 이해하는 글입니다|TeacherFlow 응원
+아이의 가능성을 적을 때 선생님의 마음도 함께 따뜻해집니다|TeacherFlow 응원
+학급 규칙을 아이들과 함께 정하면 지키는 마음도 함께 자랍니다|TeacherFlow 응원
+아침 활동 5분이 교실의 하루를 안정시킵니다|TeacherFlow 응원
+조회 시간의 한마디가 아이들의 마음가짐을 만듭니다|TeacherFlow 응원
+종례 시간에 오늘 잘한 일을 하나씩 이야기해 보세요|TeacherFlow 응원
+아이들과 함께 웃었던 순간은 선생님에게도 오래 남는 보물입니다|TeacherFlow 응원
+교실의 화분 하나도 아이들이 돌보며 책임을 배웁니다|TeacherFlow 응원
+작은 칭찬 스티커 한 장이 아이에게는 큰 용기가 됩니다|TeacherFlow 응원
+발표를 두려워하는 아이에게는 한 번의 끄덕임이 큰 힘이 됩니다|TeacherFlow 응원
+친구와 다툰 아이에게는 훈계보다 먼저 마음을 알아주는 시간이 필요합니다|TeacherFlow 응원
+아이가 먼저 다가오는 순간을 놓치지 말고 환하게 맞아 주세요|TeacherFlow 응원
+오늘은 아이들에게 고맙다는 말을 먼저 건네 보세요|TeacherFlow 응원
+교실에서의 한 해는 길지만, 아이들에게는 평생의 한 페이지입니다|TeacherFlow 응원
+선생님이 믿어 준 만큼 아이들은 자랍니다|TeacherFlow 응원
+하루를 마치며 오늘 가장 기억에 남는 아이의 얼굴을 떠올려 보세요|TeacherFlow 응원
+바쁜 날일수록 천천히 걷고, 천천히 말하고, 천천히 숨 쉬어 보세요|TeacherFlow 응원
+내일의 준비물을 오늘 미리 챙기면 아침이 한결 여유롭습니다|TeacherFlow 응원
+오늘 끝내지 못한 일은 목록에 옮겨 두고 마음은 내려놓으세요|TeacherFlow 응원
+체크 표시를 하나씩 지워 나가는 즐거움을 누려 보세요|TeacherFlow 응원
+가끔은 하늘을 올려다보는 일이 가장 좋은 쉼입니다|TeacherFlow 응원
+따뜻한 커피 한 잔과 함께 오늘의 첫 수업을 맞아 보세요|TeacherFlow 응원
+자리에서 일어나 창밖을 한 번 바라보면 머리가 맑아집니다|TeacherFlow 응원
+오늘의 걱정은 오늘로 충분합니다. 내일은 내일의 내가 해결해요|TeacherFlow 응원
+선생님이 행복해야 교실도 행복합니다|TeacherFlow 응원
+아이들에게 보여 주고 싶은 어른의 모습으로 오늘을 살아 보세요|TeacherFlow 응원
+꾸준히 기록하는 사람에게는 반드시 성장의 지도가 생깁니다|TeacherFlow 응원
+어제의 실수는 오늘의 지혜가 됩니다|TeacherFlow 응원
+작은 변화가 모여 큰 교실을 바꿉니다|TeacherFlow 응원
+오늘의 다정함이 아이의 평생 기억이 될지도 모릅니다|TeacherFlow 응원
+빛나는 순간은 대개 평범한 하루의 한가운데에서 찾아옵니다|TeacherFlow 응원
+선생님의 하루하루가 아이들의 미래를 조금씩 밝히고 있습니다|TeacherFlow 응원
+오늘도 아이들 곁을 지켜 주셔서 정말 고맙습니다|TeacherFlow 응원
+교단 위의 수고는 아이들의 웃음 속에서 반드시 꽃을 피웁니다|TeacherFlow 응원
+오늘 가르친 한 문장이 아이의 평생 질문이 될 수 있습니다|TeacherFlow 응원
+수업이 끝난 뒤 칠판을 지우며 오늘의 걱정도 함께 지워 보세요|TeacherFlow 응원
+아이들이 던지는 엉뚱한 질문은 가장 반짝이는 배움의 시작입니다|TeacherFlow 응원
+낯선 아이를 먼저 알아봐 주는 눈이 교실을 따뜻하게 합니다|TeacherFlow 응원
+하루의 끝, 아이들이 남기고 간 웃음을 천천히 떠올려 보세요|TeacherFlow 응원
+서툰 글씨로 쓴 편지 한 통이 교사의 마음을 오래 데워 줍니다|TeacherFlow 응원
+새로운 시도가 어색해도 괜찮아요. 처음은 누구에게나 서툽니다|TeacherFlow 응원
+아이들과 함께하는 오늘이 선생님의 이야기가 됩니다|TeacherFlow 응원
+한 번의 따뜻한 눈맞춤이 열 번의 훈계보다 오래갑니다|TeacherFlow 응원
+선생님의 목소리는 교실의 온도를 정합니다. 오늘은 조금 부드럽게 시작해 보세요|TeacherFlow 응원
+한 주를 돌아보며 잘한 일 세 가지를 적어 보세요|TeacherFlow 응원
+학급의 작은 약속 하나가 큰 신뢰로 자랍니다|TeacherFlow 응원
+아이들이 서로 돕는 모습을 발견하면 크게 칭찬해 주세요|TeacherFlow 응원
+오늘도 교실 문을 열어 준 마음에 고마움을 전합니다|TeacherFlow 응원
+선생님이 건넨 용기 한마디가 어느 아이에게는 오늘의 전부일 수 있습니다|TeacherFlow 응원
+급하게 가르친 것은 금방 잊히고, 함께 해낸 것은 오래 남습니다|TeacherFlow 응원
+아이를 고치려 하기보다 아이와 함께 자라려는 마음이 먼저입니다|TeacherFlow 응원
+내일의 수업을 위해 오늘은 일찍 쉬어도 좋아요|TeacherFlow 응원
+올해의 아이들은 올해만 만날 수 있습니다. 오늘을 소중히 보내세요|TeacherFlow 응원
+`.trim().split("\n").map((l) => l.split("|"));
     function renderQuote(dateStr) {
-      const [y, m, d] = dateStr.split("-").map(Number);
-      const day = Math.floor(Date.UTC(y, m - 1, d) / 86400000), n = QUOTES.length;
-      const gcd = (a, b) => (b ? gcd(b, a % b) : a), mul = [11, 13, 17, 19].find((k) => gcd(k, n) === 1);
-      const q = QUOTES[((day * mul) % n + n) % n];
+      const [y, m, d] = dateStr.split("-").map(Number), n = QUOTES.length;
+      const doy = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86400000);
+      const q = QUOTES[((((doy - 1) + (y - 2026) * 101) % n) + n) % n];
       document.getElementById("quoteText").textContent = `“${q[0]}”`;
-      document.getElementById("quoteAuthor").textContent = `— ${q[1]}`;
+      document.getElementById("quoteAuthor").textContent = `- ${q[1]} -`;
     }
 
+    function setupPWA() {
+      try {
+        const c = document.createElement("canvas"); c.width = c.height = 512;
+        const x = c.getContext("2d"); x.fillStyle = "#faf3e8"; x.fillRect(0, 0, 512, 512);
+        x.font = "300px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("🍎", 256, 280);
+        const icon = c.toDataURL("image/png");
+        [["apple-touch-icon", icon], ["icon", icon]].forEach(([rel, href]) => { const l = document.createElement("link"); l.rel = rel; l.href = href; document.head.appendChild(l); });
+        const man = { name: "TeacherFlow", short_name: "TeacherFlow", start_url: location.href.split("#")[0], display: "standalone", orientation: "any", background_color: "#faf7f2", theme_color: "#faf7f2", icons: [{ src: icon, sizes: "512x512", type: "image/png" }] };
+        const m = document.createElement("link"); m.rel = "manifest"; m.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(man)); document.head.appendChild(m);
+      } catch (e) {}
+    }
     function currentDateStr() { return document.getElementById("selectedDate").value || todayISO(); }
     function addTodo() {
       const inp = document.getElementById("todoInput"), t = inp.value.trim();
@@ -2015,7 +2364,7 @@
       const isRep = dutyForm.mode === "repeat", types = dutyTypes();
       document.getElementById("dutyTypeCards").innerHTML = types.map((t, i) => {
         const sel = !dutyForm.isNew && dutyForm.type === t.name, custom = !DEFAULT_DUTY_TYPES.some((x) => x.id === t.id);
-        return `<div class="relative"><button type="button" onclick="pickDutyType('${t.id}')" class="w-full p-3 rounded-2xl border-2 text-center cursor-pointer" style="background:${TYPE_BG[i % TYPE_BG.length]};border-color:${sel ? "#c46d49" : "transparent"};">
+        return `<div class="relative"><button type="button" onclick="pickDutyType('${t.id}')" class="w-full p-3 rounded-2xl border-2 text-center cursor-pointer" style="background:${typeBg(t.name)};border-color:${sel ? "#c46d49" : "transparent"};">
           <div class="text-3xl">${t.emoji}</div><div class="text-sm font-bold">${E(t.name)}</div><div class="text-[10px]" style="color: var(--text-muted);">⏰ ${t.start}~${t.end}</div></button>
           ${custom ? `<button type="button" onclick="deleteDutyType('${t.id}')" title="업무 종류 삭제" class="absolute top-1 right-1.5 text-[11px] text-rose-700 cursor-pointer">✕</button>` : ""}</div>`;
       }).join("") + `<button type="button" onclick="startNewDutyType()" class="p-3 rounded-2xl border-2 border-dashed text-center cursor-pointer" style="background:#fff;border-color:${dutyForm.isNew ? "#c46d49" : "#d8c9b2"};"><div class="text-3xl">➕</div><div class="text-sm font-bold">추가</div><div class="text-[10px]" style="color: var(--text-muted);">새 업무 만들기</div></button>`;
@@ -2139,6 +2488,7 @@
     loadSaved();
     loadRoster();
     migrateDutyNames();
+    setupPWA();
     document.getElementById("selectedDate").value = todayISO();
     updateAlarmLabel();
     setTheme(state.theme || "paper");
@@ -2153,7 +2503,7 @@
     booted = true;
   </script>
 
-  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 6.7) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
+  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 7.0) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
   <script type="module">
     const clean = (o) => JSON.parse(JSON.stringify(o));
     const gateReady = (ok, msg) => window.__gate && window.__gate.ready(ok, msg);
@@ -2198,7 +2548,7 @@
         const { st, dateStr, dayObj } = latest; latest = null;
         try {
           const now = new Date().toISOString();
-          await setDoc(U("planner", "settings"), clean({ version: "6.7", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
+          await setDoc(U("planner", "settings"), clean({ version: "7.0", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
           await setDoc(U("days", dateStr), clean({ ...dayObj, updatedAt: now }), { merge: true });
         } catch (err) { console.warn("저장 오류:", err); }
       }
