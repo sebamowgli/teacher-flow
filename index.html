@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
-  <title>TeacherFlow VERSION 7.2 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
+  <title>TeacherFlow VERSION 7.3 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap');
@@ -97,6 +97,10 @@
       input:not(#selectedDate):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
     }
     @media (min-width: 768px) { body { font-size: 16px; } }
+    .stuScroll { overflow-y: scroll; max-height: 25.5rem; padding-right: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: auto; scrollbar-color: var(--accent) #eadfce; }
+    .stuScroll::-webkit-scrollbar { width: 10px; }
+    .stuScroll::-webkit-scrollbar-track { background: #eadfce; border-radius: 8px; }
+    .stuScroll::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 8px; }
 
     /* ── 앱처럼: 하단 탭 바, 터치 반응 ── */
     html, body { overscroll-behavior-y: none; }
@@ -116,7 +120,7 @@
     <div class="w-full max-w-sm text-center space-y-4 p-8 rounded-3xl bg-white shadow-lg">
       <div class="text-5xl">🏫</div>
       <h1 class="text-xl font-bold">TeacherFlow</h1>
-      <p class="text-xs" style="color:#8a7b6a;">버전 7.2 · 로그인한 나만 볼 수 있어요</p>
+      <p class="text-xs" style="color:#8a7b6a;">버전 7.3 · 로그인한 나만 볼 수 있어요</p>
       <p id="gateMsg" class="text-sm">로그인 상태를 확인하는 중…</p>
       <div id="gateForm" class="hidden space-y-2 text-left">
         <input id="gateEmail" type="email" autocomplete="username" placeholder="이메일" class="w-full p-3 rounded-xl border text-sm" style="border-color:#e2d6c4;" onkeydown="if(event.key==='Enter')document.getElementById('gatePw').focus()" />
@@ -148,7 +152,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 whitespace-nowrap">
               <h1 class="text-xl md:text-2xl font-bold font-display-theme tracking-tight whitespace-nowrap">TeacherFlow</h1>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--accent-soft); color: var(--accent);">버전 7.2</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--accent-soft); color: var(--accent);">버전 7.3</span>
             </div>
             <p class="hidden sm:block text-xs" style="color: var(--text-muted);">여유로운 교사의 하루 일과 &amp; 수업 다이어리 🌱</p>
           </div>
@@ -259,8 +263,8 @@
           <span id="todoCount" class="text-sm font-bold text-accent">0 / 0</span>
         </div>
         <div class="flex gap-2 mb-3">
-          <input id="todoInput" type="text" placeholder="오늘 할 업무를 적고 Enter" onkeydown="if(event.key==='Enter')addTodo()" class="flex-1 min-w-0 p-3 rounded-2xl theme-subtle text-sm focus:outline-none" />
-          <button type="button" onclick="addTodo()" class="px-4 rounded-2xl btn-accent text-sm font-bold cursor-pointer shrink-0">추가</button>
+          <input id="todoInput" type="text" placeholder="업무를 적고 Enter · ＋로 기한·내용 입력" onkeydown="if(event.key==='Enter')addTodo()" class="flex-1 min-w-0 p-3 rounded-2xl theme-subtle text-sm focus:outline-none" />
+          <button type="button" onclick="openTodoForm()" aria-label="업무 추가" class="w-12 rounded-2xl btn-accent text-2xl font-bold leading-none cursor-pointer shrink-0">＋</button>
         </div>
         <div id="todoList" class="space-y-2"></div>
         <div id="todoCarry" class="mt-3"></div>
@@ -313,16 +317,6 @@
         <textarea id="dayMemo" rows="3" oninput="saveMemo(this.value)" placeholder="오늘 전체 전달사항, 학급 운영 기록을 남겨보세요 😊" class="w-full p-3 rounded-2xl theme-subtle text-sm focus:outline-none"></textarea>
       </div>
 
-      <div class="theme-card p-5">
-        <div class="flex items-center justify-between mb-2.5">
-          <h4 class="font-bold text-sm flex items-center gap-1.5">
-            <span>🗓️</span>
-            <span>등록된 주간 시간표 요약</span>
-          </h4>
-          <button type="button" onclick="openTimetableModal()" class="text-xs font-bold text-accent hover:underline cursor-pointer">수업 시간표</button>
-        </div>
-        <div id="timetableSummaryBox" class="text-xs space-y-1.5" style="color: var(--text-muted);"></div>
-      </div>
     </div>
   </main>
 
@@ -501,6 +495,36 @@
         </div>
       </div>
       <div id="ncList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 오늘의 업무 편집 창: 제목·기한·자세한 내용, 수정·삭제 -->
+  <div id="todoModal" class="hidden fixed inset-0 z-[60] bg-black/45 flex items-center justify-center p-3">
+    <div class="theme-card w-full max-w-md max-h-[92vh] overflow-y-auto p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="todoFormTitle" class="text-lg font-bold font-display-theme">✅ 업무 추가</h3>
+        <button type="button" onclick="closeTodoForm()" class="px-2.5 py-1 rounded-xl text-xs font-bold theme-subtle cursor-pointer">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">업무</label>
+        <input id="todoTitleInput" type="text" placeholder="예: 학부모 상담 전화" class="w-full p-3 rounded-2xl theme-subtle text-sm focus:outline-none" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">기한 (선택)</label>
+        <div class="flex gap-2"><input id="todoDueInput" type="date" class="flex-1 min-w-0 p-2.5 rounded-xl theme-subtle text-sm" /><button type="button" onclick="document.getElementById('todoDueInput').value=''" class="px-3 rounded-xl text-xs font-bold theme-subtle cursor-pointer">지우기</button></div>
+        <div class="flex gap-1.5 mt-1.5"><button type="button" onclick="setTodoDue(0)" class="px-3 py-1 rounded-full text-xs font-bold theme-subtle cursor-pointer">오늘</button><button type="button" onclick="setTodoDue(1)" class="px-3 py-1 rounded-full text-xs font-bold theme-subtle cursor-pointer">내일</button><button type="button" onclick="setTodoDue(7)" class="px-3 py-1 rounded-full text-xs font-bold theme-subtle cursor-pointer">일주일 뒤</button></div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold mb-1">자세한 내용</label>
+        <textarea id="todoMemoInput" rows="4" placeholder="준비물, 연락처, 해야 할 순서 등을 적어 두세요" class="w-full p-3 rounded-2xl theme-subtle text-sm focus:outline-none"></textarea>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" id="todoDeleteBtn" onclick="deleteTodoFromForm()" class="hidden px-3 py-2 rounded-xl text-xs font-bold theme-subtle cursor-pointer text-rose-700">🗑️ 삭제</button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" onclick="closeTodoForm()" class="px-4 py-2 rounded-xl text-xs font-bold theme-subtle cursor-pointer">취소</button>
+          <button type="button" onclick="saveTodoForm()" class="px-5 py-2 rounded-xl text-xs font-bold btn-accent cursor-pointer">저장</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1024,7 +1048,9 @@
           task: "🌱 할 일"
         };
 
+        const nowD = new Date(), nowM = nowD.getHours() * 60 + nowD.getMinutes(), isTodayView = dateStr === todayISO();
         shown.forEach((item) => {
+          item.isNow = isTodayView && toMin(item.start) <= nowM && nowM < toMin(item.end);
           const row = document.createElement("div");
           row.className = "p-4 rounded-2xl theme-subtle border-accent-hover transition space-y-2.5";
 
@@ -1066,7 +1092,7 @@
               <div class="flex items-center gap-1.5">
                 ${
                   item.kind === "class"
-                    ? `<button type="button" onclick="openStudentModal('${item.slotKey}')" class="px-2.5 py-1 rounded-xl text-xs font-bold btn-accent cursor-pointer">👥 출결·메모</button><button type="button" onclick="cancelTodayClass(${item.period})" style="border-color: var(--border-soft);" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white/90 border hover:opacity-80 cursor-pointer">오늘 휴강</button>`
+                    ? `<button type="button" onclick="openStudentModal('${item.slotKey}')" class="px-2.5 py-1 rounded-xl text-xs font-bold btn-accent cursor-pointer">👥 출결·메모</button><button type="button" onclick="toggleRosterPanel('${item.id}', ${item.isNow ? 1 : 0})" style="border-color: var(--border-soft);" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white/90 border hover:opacity-80 cursor-pointer">${rosterPanelOpen(item) ? "명렬 접기" : "명렬 펼치기"}</button>`
                     : item.id.startsWith("sched_duty_")
                     ? `${item.repeat ? `<button type="button" onclick="skipDutyOnDay('${item.dutyId}')" style="border-color: var(--border-soft);" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white/90 border hover:opacity-80 cursor-pointer">이 날 제외</button>` : ""}<button type="button" onclick="openDutyModal()" style="border-color: var(--border-soft);" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white/90 border hover:opacity-80 cursor-pointer">업무 관리</button>`
                     : `<button type="button" onclick="removeItem('${item.id}')" style="border-color: var(--border-soft);" class="px-2.5 py-1 rounded-xl text-xs font-bold text-rose-700 bg-white/90 border hover:opacity-80 cursor-pointer">삭제</button>`
@@ -1074,10 +1100,11 @@
               </div>
             </div>
             ${classMemoHtml}
-            ${item.kind === "class" ? stuSummaryHtml(dateStr, item) : ""}
+            ${item.kind === "class" ? (rosterPanelOpen(item) ? rosterPanelHtml(dateStr, item) : stuSummaryHtml(dateStr, item)) : ""}
           `;
           container.appendChild(row);
         });
+        document.querySelectorAll(".stuScroll").forEach((el) => { const v = stuScrollMem[el.dataset.k]; if (v) el.scrollTop = v; });
       }
 
       const total = entries.length;
@@ -1089,8 +1116,9 @@
 
       const now = new Date();
       const nowMin = now.getHours() * 60 + now.getMinutes();
-      const active = entries.find((e) => toMin(e.start) <= nowMin && nowMin < toMin(e.end));
-      const upcoming = entries.find((e) => toMin(e.start) > nowMin);
+      const viewToday = dateStr === todayISO();
+      const active = viewToday ? entries.find((e) => toMin(e.start) <= nowMin && nowMin < toMin(e.end)) : null;
+      const upcoming = viewToday ? entries.find((e) => toMin(e.start) > nowMin) : entries[0];
 
       if (active) {
         document.getElementById("nowModeBadge").textContent = "진행 중";
@@ -1400,10 +1428,10 @@
     function renameStudent(id, v) { const st = stuList(sctx.cls).find((x) => x.id === id); if (st) { st.name = v.trim(); saveRoster(); } }
     function removeStudent(id) { if (!confirm("이 학생을 명단에서 삭제할까요?")) return; roster.classes[sctx.cls] = stuList(sctx.cls).filter((x) => x.id !== id); saveRoster(); renderStudentModal(); }
     function editStuNote(id) { const st = stuList(sctx.cls).find((x) => x.id === id); if (!st) return; const v = prompt(`${st.name || "학생"} 상시 특이사항 (비우면 삭제):`, st.note || ""); if (v === null) return; st.note = v.trim(); saveRoster(); renderStudentModal(); }
-    function setAtt(id, s) { const r = getRec(sctx, true); r.att[id] = { s, n: (r.att[id] || {}).n || "" }; if (s === "P" && !r.att[id].n) delete r.att[id]; saveRoster(); renderStudentModal(); }
-    function setStuNote(id, v) { const r = getRec(sctx, true); const a = r.att[id] || { s: "P", n: "" }; a.n = v; r.att[id] = a; if (a.s === "P" && !a.n) delete r.att[id]; saveRoster(); }
+    function setAtt(id, s) { const r = getRec(sctx, true); r.att[id] = { ...(r.att[id] || { n: "" }), s }; pruneAtt(r, id); saveRoster(); renderStudentModal(); }
+    function setStuNote(id, v) { const r = getRec(sctx, true); const a = r.att[id] || { s: "P", n: "" }; a.n = v; r.att[id] = a; pruneAtt(r, id); saveRoster(); }
     function setRecField(f, v) { getRec(sctx, true)[f] = v; saveRoster(); }
-    function allPresent() { if (!confirm("오늘 출결 표시를 모두 '출석'으로 되돌릴까요? (학생별 메모는 유지)")) return; const r = getRec(sctx, true); Object.keys(r.att).forEach((id) => { if (r.att[id].n) r.att[id].s = "P"; else delete r.att[id]; }); saveRoster(); renderStudentModal(); }
+    function allPresent() { if (!confirm("오늘 출결 표시를 모두 '출석'으로 되돌릴까요? (학생별 메모는 유지)")) return; const r = getRec(sctx, true); Object.keys(r.att).forEach((id) => { { r.att[id].s = "P"; pruneAtt(r, id); } }); saveRoster(); renderStudentModal(); }
     function deleteRoster() {
       if (!confirm(`${sctx.cls} 학생 명단과 모든 출결 기록을 삭제할까요? 되돌릴 수 없습니다.`)) return;
       delete roster.classes[sctx.cls];
@@ -1437,6 +1465,7 @@
 
     function renderTimetableSummary() {
       const box = document.getElementById("timetableSummaryBox");
+      if (!box) return;
       const mon = mondayOf(document.getElementById("selectedDate").value || todayISO());
       box.innerHTML = DAYS.map((d, i) => {
         const dt = addDaysISO(mon, i), off = noClassInfo(dt);
@@ -1590,7 +1619,7 @@
     }
 
     // ───────── 오늘의 업무(할 일) · 오늘의 명언 ─────────
-    // 오늘의 명언 365개 (날짜마다 다르게 · 속담/고전/교육자의 말과 TeacherFlow 응원 문구)
+    // 오늘의 명언 365개 (날짜마다 다르게 · 위인과 고전의 말)
     const QUOTES = `
 너 자신을 알라|소크라테스
 검증되지 않은 삶은 살 가치가 없다|소크라테스
@@ -1646,8 +1675,6 @@
 우리를 괴롭히는 것은 사물이 아니라 사물에 대한 우리의 생각이다|에픽테토스
 행동을 가로막는 장애물이 곧 행동을 나아가게 한다|마르쿠스 아우렐리우스
 오늘을 붙잡아라|호라티우스
-고난을 지나 별에 이른다|라틴어 격언
-천천히 서둘러라|라틴어 격언
 나는 스승에게서 많이 배웠고, 동료에게서 더 많이 배웠고, 제자에게서 가장 많이 배웠다|탈무드
 부끄러워하는 사람은 배울 수 없다|힐렐, 《미슈나》
 배우고 때때로 익히면 또한 기쁘지 아니한가|공자, 《논어》
@@ -1684,279 +1711,281 @@
 가르치는 것은 배움의 절반이다|《서경》
 가르치고 배우면서 서로 자란다|《예기》
 일 년의 계획은 곡식을 심는 것, 십 년의 계획은 나무를 심는 것, 평생의 계획은 사람을 기르는 것이다|관자
-맹모삼천 — 좋은 환경이 아이를 키운다|《열녀전》
 병아리와 어미 닭이 안팎에서 동시에 쪼아야 알이 깨어난다|《벽암록》
 백 번 듣는 것이 한 번 보는 것만 못하다|《한서》
-우공이산 — 꾸준히 하면 산도 옮길 수 있다|고사성어
-마부작침 — 도끼도 갈고 갈면 바늘이 된다|고사성어
-수적천석 — 떨어지는 물방울이 바위를 뚫는다|고사성어
-일취월장 — 날로 달로 나아간다|《시경》
-절차탁마 — 자르고 갈고 쪼고 닦듯 꾸준히 갈고닦는다|《시경》
-유비무환 — 미리 준비하면 근심이 없다|《서경》
-역지사지 — 상대의 처지에서 생각해 본다|《맹자》
-호연지기 — 넓고 큰 마음의 기운을 기른다|《맹자》
-칠전팔기 — 일곱 번 넘어져도 여덟 번 일어선다|일본 속담
-돌 위에서도 삼 년 — 참고 견디면 이룬다|일본 속담
-스승은 문으로 이끌 뿐, 수행은 각자의 몫이다|중국 속담
-물고기를 주면 하루를 살고, 물고기 잡는 법을 가르치면 평생을 산다|격언
-빨리 가려면 혼자 가고, 멀리 가려면 함께 가라|아프리카 속담
-아이 하나를 키우려면 온 마을이 필요하다|아프리카 속담
-나무를 심기에 가장 좋은 때는 20년 전이었고, 그다음으로 좋은 때는 바로 지금이다|격언
-천 리 길도 한 걸음부터|속담
-시작이 반이다|속담
-티끌 모아 태산|속담
-공든 탑이 무너지랴|속담
-낙숫물이 댓돌을 뚫는다|속담
-백지장도 맞들면 낫다|속담
-고생 끝에 낙이 온다|속담
-급할수록 돌아가라|속담
-쇠뿔도 단김에 빼라|속담
-원숭이도 나무에서 떨어진다. 실수해도 괜찮다|속담
-가는 말이 고와야 오는 말이 곱다|속담
-말 한마디로 천 냥 빚을 갚는다|속담
-세 살 버릇 여든까지 간다|속담
-우물을 파도 한 우물을 파라|속담
-아는 길도 물어 가라|속담
-될성부른 나무는 떡잎부터 알아본다|속담
-쥐구멍에도 볕 들 날 있다|속담
-지성이면 감천이다|속담
-뜻이 있는 곳에 길이 있다|속담
-구슬이 서 말이라도 꿰어야 보배다|속담
-윗물이 맑아야 아랫물이 맑다|속담
-열 번 찍어 안 넘어가는 나무 없다|속담
-돌다리도 두들겨 보고 건너라|속담
-하늘이 무너져도 솟아날 구멍이 있다|속담
-가랑비에 옷 젖는 줄 모른다|속담
-서당 개 삼 년이면 풍월을 읊는다|속담
-작은 고추가 더 맵다|속담
-하늘은 스스로 돕는 자를 돕는다|서양 속담
-로마는 하루아침에 이루어지지 않았다|서양 속담
-일찍 일어나는 새가 벌레를 잡는다|서양 속담
-오늘 하루도 아이들 곁에 있어 주셔서 고맙습니다|TeacherFlow 응원
-아이들은 선생님이 가르친 것보다 선생님이 보여 준 것을 더 오래 기억합니다|TeacherFlow 응원
-서두르지 않아도 괜찮아요. 아이들은 선생님의 속도를 닮습니다|TeacherFlow 응원
-오늘의 작은 인내가 아이에게는 큰 배움이 됩니다|TeacherFlow 응원
-완벽한 수업보다 아이를 바라보는 따뜻한 눈빛이 더 오래 남습니다|TeacherFlow 응원
-모든 아이는 자기만의 계절에 꽃을 피웁니다|TeacherFlow 응원
-실수는 배움의 다른 이름입니다|TeacherFlow 응원
-내가 건넨 한마디가 누군가에게는 오래 기억되는 하루가 됩니다|TeacherFlow 응원
-힘든 날에는 오늘 웃게 해 준 아이 한 명만 떠올려 봐요|TeacherFlow 응원
-정리되지 않은 책상도, 서둘러 먹은 점심도 괜찮아요. 오늘도 수고했어요|TeacherFlow 응원
-계획대로 되지 않은 날에도 아이들은 배우고 있습니다|TeacherFlow 응원
-질문을 환영하는 교실이 생각을 키웁니다|TeacherFlow 응원
-칭찬은 구체적일수록 힘이 큽니다|TeacherFlow 응원
-기다림도 가르침입니다|TeacherFlow 응원
-작은 습관이 쌓여 교실의 분위기가 됩니다|TeacherFlow 응원
-오늘의 한 걸음이 학기의 큰 걸음이 됩니다|TeacherFlow 응원
-아이들의 웃음소리는 교실의 가장 좋은 시계입니다|TeacherFlow 응원
-선생님의 평온함은 교실 전체로 번집니다|TeacherFlow 응원
-할 일을 다 지우지 못해도 괜찮아요. 가장 중요한 한 가지만 해도 좋은 하루예요|TeacherFlow 응원
-점심시간 10분, 따뜻한 차 한 잔의 여유를 가져 보세요|TeacherFlow 응원
-오늘 해낸 일을 먼저 세어 보세요|TeacherFlow 응원
-아이에게 필요한 것은 완벽한 답이 아니라 믿어 주는 어른입니다|TeacherFlow 응원
-배움이 느린 아이는 깊이 배우는 중일지도 모릅니다|TeacherFlow 응원
-퇴근길에는 교실 일을 교실에 두고 가볍게 걸어 보아요|TeacherFlow 응원
-함께 일하는 동료 선생님께 오늘 고맙다는 말을 건네 보세요|TeacherFlow 응원
-좋은 수업은 좋은 질문에서 시작됩니다|TeacherFlow 응원
-오늘의 피곤함은 아이들을 위해 쓴 정성의 흔적입니다|TeacherFlow 응원
-작은 성장에 크게 기뻐해 주는 사람이 선생님입니다|TeacherFlow 응원
-스스로에게도 아이들에게 하듯 따뜻한 말을 건네 주세요|TeacherFlow 응원
-월요일 아침, 아이들의 인사 한마디가 한 주를 열어 줍니다|TeacherFlow 응원
-한 주의 시작은 가볍게, 마음은 천천히 열어도 좋아요|TeacherFlow 응원
-화요일은 조금 지치는 날이지만, 그만큼 잘 해내고 있다는 뜻이에요|TeacherFlow 응원
-수요일, 한 주의 한가운데에서 잠시 숨을 고르세요|TeacherFlow 응원
-목요일의 피로는 금요일의 웃음을 위한 준비입니다|TeacherFlow 응원
-금요일 오후, 한 주를 버텨 낸 나에게 박수를 보내 주세요|TeacherFlow 응원
-주말에는 교실 생각을 잠시 내려놓고 쉬어도 괜찮아요|TeacherFlow 응원
-봄에는 새 학기의 설렘이 교실을 채웁니다|TeacherFlow 응원
-여름에는 땀 흘린 만큼 아이들도 자랍니다|TeacherFlow 응원
-가을에는 열매를 거두듯 한 학기의 노력을 돌아보세요|TeacherFlow 응원
-겨울에는 따뜻한 한마디가 교실의 난로가 됩니다|TeacherFlow 응원
-비 오는 날의 교실도 아이들과 함께라면 아늑합니다|TeacherFlow 응원
-맑은 날에는 창문을 열고 아이들과 함께 하늘을 바라보세요|TeacherFlow 응원
-시험 기간에도 아이의 마음을 먼저 살펴 주세요|TeacherFlow 응원
-점수보다 성장의 이야기를 먼저 들려주세요|TeacherFlow 응원
-조용한 아이의 작은 변화도 놓치지 않는 눈을 가지셨네요|TeacherFlow 응원
-에너지 넘치는 아이는 그만큼 큰 가능성을 품고 있습니다|TeacherFlow 응원
-말이 느린 아이에게는 기다려 주는 귀가 가장 큰 선물입니다|TeacherFlow 응원
-오늘 한 아이에게 이름을 불러 주며 인사해 보세요|TeacherFlow 응원
-아이의 장점을 세 가지만 찾아 적어 보세요|TeacherFlow 응원
-꾸중보다 먼저 이유를 물어봐 주는 어른이 되어 주세요|TeacherFlow 응원
-아이가 틀렸을 때 건네는 한마디가 다음 도전을 결정합니다|TeacherFlow 응원
-학부모님과의 통화는 걱정이 아니라 응원으로 시작해 보세요|TeacherFlow 응원
-상담은 해결책보다 먼저 들어 주는 일에서 시작됩니다|TeacherFlow 응원
-오늘의 수업이 마음에 들지 않았다면, 내일은 한 가지만 바꿔 보아요|TeacherFlow 응원
-수업이 잘 풀리지 않는 날도 성장의 한 장면입니다|TeacherFlow 응원
-아이들 앞에서 웃는 일은 생각보다 큰 용기입니다|TeacherFlow 응원
-교실의 작은 질서는 선생님의 일관된 다정함에서 나옵니다|TeacherFlow 응원
-정해진 진도보다 아이의 이해가 먼저입니다|TeacherFlow 응원
-오늘 하루도 교실을 지켜 준 선생님께 감사드립니다|TeacherFlow 응원
-선생님의 하루가 누군가의 인생에 좋은 장면으로 남습니다|TeacherFlow 응원
-따뜻한 인사 한마디가 아이의 아침을 바꿉니다|TeacherFlow 응원
-가끔은 수업을 멈추고 아이들과 눈을 맞춰 보세요|TeacherFlow 응원
-잘 쉬는 것도 교사의 중요한 업무입니다|TeacherFlow 응원
-물 한 잔 마시는 시간만큼은 온전히 나를 위해 쓰세요|TeacherFlow 응원
-점심을 천천히 먹는 것도 아이들을 위한 준비입니다|TeacherFlow 응원
-어깨를 한 번 펴고 깊게 숨 쉬어 보세요. 지금 충분히 잘하고 있어요|TeacherFlow 응원
-오늘 해결하지 못한 일은 내일의 내가 도와줄 거예요|TeacherFlow 응원
-완벽하지 않아도 진심은 아이들에게 닿습니다|TeacherFlow 응원
-힘들다고 느낀다면 그만큼 정성을 다했다는 뜻이에요|TeacherFlow 응원
-잠깐의 스트레칭이 오후 수업을 가볍게 해 줍니다|TeacherFlow 응원
-스스로를 칭찬하는 일에도 연습이 필요합니다|TeacherFlow 응원
-선생님의 건강이 교실의 건강입니다|TeacherFlow 응원
-오늘 웃은 횟수만큼 교실이 따뜻해졌을 거예요|TeacherFlow 응원
-지친 날에는 가장 쉬운 일부터 하나만 끝내 보세요|TeacherFlow 응원
-메모 한 줄이 내일의 나를 편안하게 해 줍니다|TeacherFlow 응원
-오늘의 기록이 학기말의 든든한 힘이 됩니다|TeacherFlow 응원
-작은 체크 표시 하나가 하루의 성취감을 만들어 줍니다|TeacherFlow 응원
-해야 할 일이 많을수록 우선순위 세 가지만 정해 보세요|TeacherFlow 응원
-업무는 나누고, 마음은 가볍게 가져 보세요|TeacherFlow 응원
-옆자리 동료의 한마디가 큰 힘이 되는 날이 있습니다|TeacherFlow 응원
-서로의 수업을 칭찬하는 학교는 아이들도 행복합니다|TeacherFlow 응원
-어려운 일은 혼자 끌어안지 말고 동료에게 나누어 보세요|TeacherFlow 응원
-함께 웃는 교무실이 교실을 밝게 합니다|TeacherFlow 응원
-선배 교사의 조언도, 후배 교사의 질문도 모두 배움입니다|TeacherFlow 응원
-오늘은 누군가의 든든한 동료가 되어 주세요|TeacherFlow 응원
-회의가 길어져도 아이들을 향한 마음은 같습니다|TeacherFlow 응원
-행사 준비로 바쁜 날일수록 아이들의 웃음을 떠올려 보세요|TeacherFlow 응원
-아이들이 자라는 모습을 지켜보는 일은 교사만의 특별한 기쁨입니다|TeacherFlow 응원
-졸업식에서 흘리는 눈물은 그동안 쏟은 사랑의 크기입니다|TeacherFlow 응원
-새 학기에는 이름 하나하나를 천천히 불러 주세요|TeacherFlow 응원
-첫 만남의 따뜻한 한마디가 일 년을 좌우합니다|TeacherFlow 응원
-교실 문을 열 때마다 새로운 하루가 시작됩니다|TeacherFlow 응원
-아이들은 오늘 선생님의 표정부터 읽습니다. 가볍게 웃어 보세요|TeacherFlow 응원
-오늘 수업의 목표 하나만 또렷하게 가져가 보세요|TeacherFlow 응원
-수업의 첫 3분이 하루 수업의 분위기를 만듭니다|TeacherFlow 응원
-쉬운 질문 하나가 조용한 교실을 깨웁니다|TeacherFlow 응원
-정답보다 생각의 과정을 칭찬해 주세요|TeacherFlow 응원
-모둠 활동에서 맡은 역할이 아이에게 자신감을 줍니다|TeacherFlow 응원
-아이에게 선택권을 주면 책임감도 함께 자랍니다|TeacherFlow 응원
-작은 성공 경험이 아이를 다음 도전으로 이끕니다|TeacherFlow 응원
-느리게 가는 아이 곁에 함께 걸어 주는 것이 교육입니다|TeacherFlow 응원
-눈높이를 맞추려 몸을 낮추는 순간, 마음의 거리도 줄어듭니다|TeacherFlow 응원
-아이들의 이야기에 귀 기울이면 교실이 더 단단해집니다|TeacherFlow 응원
-잘한 점을 먼저 말하고, 고칠 점은 다정하게 말해 주세요|TeacherFlow 응원
-하루 한 번, 모든 아이와 눈을 맞춰 보세요|TeacherFlow 응원
-오늘 만난 아이들 중 가장 조용했던 아이에게 한마디 건네 보세요|TeacherFlow 응원
-교실의 규칙은 믿음 위에서 가장 잘 지켜집니다|TeacherFlow 응원
-아이들은 어른의 말보다 어른의 태도를 더 잘 배웁니다|TeacherFlow 응원
-시간표는 계획이지만 아이들의 하루는 이야기입니다|TeacherFlow 응원
-변동이 생긴 날에도 침착한 선생님이 가장 든든합니다|TeacherFlow 응원
-예상 못한 일이 생겨도 아이들과 함께라면 괜찮습니다|TeacherFlow 응원
-바쁜 하루 속에서도 잠깐의 미소를 잊지 마세요|TeacherFlow 응원
-급식 지도 시간, 아이들의 건강한 한 끼를 지켜 주셔서 고맙습니다|TeacherFlow 응원
-등교 시간의 환한 인사가 아이들의 하루를 밝혀 줍니다|TeacherFlow 응원
-당직 근무로 학교를 지키는 밤, 오늘도 수고 많으셨습니다|TeacherFlow 응원
-눈에 띄지 않는 업무도 아이들의 안전한 하루를 만듭니다|TeacherFlow 응원
-작은 정리 하나가 내일의 여유를 만듭니다|TeacherFlow 응원
-꾸준함은 재능보다 오래 빛납니다|TeacherFlow 응원
-오늘의 노력은 아이들의 내일 속에서 자랍니다|TeacherFlow 응원
-한 번에 모든 걸 바꾸려 하지 말고, 오늘 하나만 바꿔 보세요|TeacherFlow 응원
-어제보다 한 뼘 더 자란 나를 칭찬해 주세요|TeacherFlow 응원
-배우는 교사의 모습이 아이들에게 가장 좋은 수업입니다|TeacherFlow 응원
-좋은 교사는 완성된 사람이 아니라 계속 배우는 사람입니다|TeacherFlow 응원
-고민하는 하루도 좋은 교사로 가는 길 위에 있습니다|TeacherFlow 응원
-교실은 작아도 그 안의 가능성은 끝이 없습니다|TeacherFlow 응원
-오늘의 수고가 언젠가 아이의 환한 기억으로 돌아옵니다|TeacherFlow 응원
-선생님의 따뜻한 마음은 보이지 않아도 아이들에게 전해집니다|TeacherFlow 응원
-아이들의 성장은 조용하지만 분명하게 일어나고 있습니다|TeacherFlow 응원
-괜찮아요. 오늘 하루도 충분히 의미 있었습니다|TeacherFlow 응원
-쉬는 날에는 마음껏 쉬어도 좋은 선생님입니다|TeacherFlow 응원
-방학은 아이들뿐 아니라 선생님을 위한 선물이기도 합니다|TeacherFlow 응원
-충분히 쉬어야 다시 따뜻하게 웃을 수 있습니다|TeacherFlow 응원
-좋아하는 음악 한 곡으로 오후의 에너지를 채워 보세요|TeacherFlow 응원
-오늘 하루 중 가장 좋았던 순간 하나를 떠올려 보세요|TeacherFlow 응원
-감사할 일 한 가지를 적어 보면 마음이 가벼워집니다|TeacherFlow 응원
-아이들의 그림 한 장, 편지 한 줄이 가장 큰 보상일 때가 있습니다|TeacherFlow 응원
-선생님이라는 이름에는 수없이 많은 보이지 않는 노력이 담겨 있습니다|TeacherFlow 응원
-오늘도 누군가의 첫 번째 응원자가 되어 주셔서 감사합니다|TeacherFlow 응원
-아이들의 가능성을 믿는 마음이 교육의 시작입니다|TeacherFlow 응원
-조금 느려도 방향이 맞다면 괜찮습니다|TeacherFlow 응원
-오늘은 나에게도 다정한 선생님이 되어 주세요|TeacherFlow 응원
-배움에는 나이가 없다|격언
-책 속에 길이 있다|격언
-배움의 길에 늦은 때란 없다|격언
-작은 물방울이 모여 바다를 이룬다|격언
-일곱 번 재고 한 번 자른다|격언
-스승의 그림자도 밟지 않는다|속담
-아이 앞에서는 물도 함부로 못 마신다|속담
-뿌린 대로 거둔다|속담
-콩 심은 데 콩 나고 팥 심은 데 팥 난다|속담
-첫술에 배부르랴|속담
-실패는 성공의 어머니|속담
-어릴 때 배운 것은 돌에 새긴 글씨와 같다|아랍 속담
-들은 것은 잊어버리고, 본 것은 기억하며, 직접 해 본 것은 이해한다|중국 속담
-쉬지 않고 걸어가는 거북이가 결국 이긴다|이솝 우화
 가장 어두운 밤도 끝나고 해는 떠오른다|빅토르 위고
 가장 어두운 때는 동트기 직전이다|토머스 풀러
-칭찬은 고래도 춤추게 한다|켄 블랜차드
 어린이는 어른의 아버지다|윌리엄 워즈워스
 인생은 짧고 예술은 길다|히포크라테스
-세상에서 가장 아름다운 소리는 아이들이 책 읽는 소리라고 하지요. 오늘도 그 소리를 지켜 주셔서 감사합니다|TeacherFlow 응원
-책 한 권을 함께 읽는 십 분이 아이들의 하루를 바꿉니다|TeacherFlow 응원
-미술 시간의 서툰 그림에도 아이의 마음이 담겨 있습니다|TeacherFlow 응원
-체육 시간의 땀방울이 아이들의 마음도 단단하게 합니다|TeacherFlow 응원
-음악 시간의 작은 합창이 교실을 하나로 이어 줍니다|TeacherFlow 응원
-청소 시간에 함께 걸레질하는 선생님의 모습을 아이들은 오래 기억합니다|TeacherFlow 응원
-점심시간 급식실에서 건네는 따뜻한 한마디가 아이들의 오후를 환하게 합니다|TeacherFlow 응원
-방과후 교실에서 만나는 아이들은 또 다른 얼굴을 보여 줍니다|TeacherFlow 응원
-복도에서 마주친 아이에게 건넨 인사가 하루를 따뜻하게 만듭니다|TeacherFlow 응원
-안전한 하루를 지키는 일은 눈에 띄지 않아도 가장 소중한 수업입니다|TeacherFlow 응원
-월말에 쌓인 서류도 하나씩 하면 끝이 보입니다|TeacherFlow 응원
-연수에서 배운 한 가지를 내일 교실에서 시도해 보세요|TeacherFlow 응원
-생활기록은 아이를 평가하는 글이 아니라 아이를 이해하는 글입니다|TeacherFlow 응원
-아이의 가능성을 적을 때 선생님의 마음도 함께 따뜻해집니다|TeacherFlow 응원
-학급 규칙을 아이들과 함께 정하면 지키는 마음도 함께 자랍니다|TeacherFlow 응원
-아침 활동 5분이 교실의 하루를 안정시킵니다|TeacherFlow 응원
-조회 시간의 한마디가 아이들의 마음가짐을 만듭니다|TeacherFlow 응원
-종례 시간에 오늘 잘한 일을 하나씩 이야기해 보세요|TeacherFlow 응원
-아이들과 함께 웃었던 순간은 선생님에게도 오래 남는 보물입니다|TeacherFlow 응원
-교실의 화분 하나도 아이들이 돌보며 책임을 배웁니다|TeacherFlow 응원
-작은 칭찬 스티커 한 장이 아이에게는 큰 용기가 됩니다|TeacherFlow 응원
-발표를 두려워하는 아이에게는 한 번의 끄덕임이 큰 힘이 됩니다|TeacherFlow 응원
-친구와 다툰 아이에게는 훈계보다 먼저 마음을 알아주는 시간이 필요합니다|TeacherFlow 응원
-아이가 먼저 다가오는 순간을 놓치지 말고 환하게 맞아 주세요|TeacherFlow 응원
-오늘은 아이들에게 고맙다는 말을 먼저 건네 보세요|TeacherFlow 응원
-교실에서의 한 해는 길지만, 아이들에게는 평생의 한 페이지입니다|TeacherFlow 응원
-선생님이 믿어 준 만큼 아이들은 자랍니다|TeacherFlow 응원
-하루를 마치며 오늘 가장 기억에 남는 아이의 얼굴을 떠올려 보세요|TeacherFlow 응원
-바쁜 날일수록 천천히 걷고, 천천히 말하고, 천천히 숨 쉬어 보세요|TeacherFlow 응원
-내일의 준비물을 오늘 미리 챙기면 아침이 한결 여유롭습니다|TeacherFlow 응원
-오늘 끝내지 못한 일은 목록에 옮겨 두고 마음은 내려놓으세요|TeacherFlow 응원
-체크 표시를 하나씩 지워 나가는 즐거움을 누려 보세요|TeacherFlow 응원
-가끔은 하늘을 올려다보는 일이 가장 좋은 쉼입니다|TeacherFlow 응원
-따뜻한 커피 한 잔과 함께 오늘의 첫 수업을 맞아 보세요|TeacherFlow 응원
-자리에서 일어나 창밖을 한 번 바라보면 머리가 맑아집니다|TeacherFlow 응원
-오늘의 걱정은 오늘로 충분합니다. 내일은 내일의 내가 해결해요|TeacherFlow 응원
-선생님이 행복해야 교실도 행복합니다|TeacherFlow 응원
-아이들에게 보여 주고 싶은 어른의 모습으로 오늘을 살아 보세요|TeacherFlow 응원
-꾸준히 기록하는 사람에게는 반드시 성장의 지도가 생깁니다|TeacherFlow 응원
-어제의 실수는 오늘의 지혜가 됩니다|TeacherFlow 응원
-작은 변화가 모여 큰 교실을 바꿉니다|TeacherFlow 응원
-오늘의 다정함이 아이의 평생 기억이 될지도 모릅니다|TeacherFlow 응원
-빛나는 순간은 대개 평범한 하루의 한가운데에서 찾아옵니다|TeacherFlow 응원
-선생님의 하루하루가 아이들의 미래를 조금씩 밝히고 있습니다|TeacherFlow 응원
-오늘도 아이들 곁을 지켜 주셔서 정말 고맙습니다|TeacherFlow 응원
-교단 위의 수고는 아이들의 웃음 속에서 반드시 꽃을 피웁니다|TeacherFlow 응원
-오늘 가르친 한 문장이 아이의 평생 질문이 될 수 있습니다|TeacherFlow 응원
-수업이 끝난 뒤 칠판을 지우며 오늘의 걱정도 함께 지워 보세요|TeacherFlow 응원
-아이들이 던지는 엉뚱한 질문은 가장 반짝이는 배움의 시작입니다|TeacherFlow 응원
-낯선 아이를 먼저 알아봐 주는 눈이 교실을 따뜻하게 합니다|TeacherFlow 응원
-하루의 끝, 아이들이 남기고 간 웃음을 천천히 떠올려 보세요|TeacherFlow 응원
-서툰 글씨로 쓴 편지 한 통이 교사의 마음을 오래 데워 줍니다|TeacherFlow 응원
-새로운 시도가 어색해도 괜찮아요. 처음은 누구에게나 서툽니다|TeacherFlow 응원
-아이들과 함께하는 오늘이 선생님의 이야기가 됩니다|TeacherFlow 응원
-한 번의 따뜻한 눈맞춤이 열 번의 훈계보다 오래갑니다|TeacherFlow 응원
-선생님의 목소리는 교실의 온도를 정합니다. 오늘은 조금 부드럽게 시작해 보세요|TeacherFlow 응원
-한 주를 돌아보며 잘한 일 세 가지를 적어 보세요|TeacherFlow 응원
-학급의 작은 약속 하나가 큰 신뢰로 자랍니다|TeacherFlow 응원
-아이들이 서로 돕는 모습을 발견하면 크게 칭찬해 주세요|TeacherFlow 응원
-오늘도 교실 문을 열어 준 마음에 고마움을 전합니다|TeacherFlow 응원
-선생님이 건넨 용기 한마디가 어느 아이에게는 오늘의 전부일 수 있습니다|TeacherFlow 응원
-급하게 가르친 것은 금방 잊히고, 함께 해낸 것은 오래 남습니다|TeacherFlow 응원
-아이를 고치려 하기보다 아이와 함께 자라려는 마음이 먼저입니다|TeacherFlow 응원
-내일의 수업을 위해 오늘은 일찍 쉬어도 좋아요|TeacherFlow 응원
-올해의 아이들은 올해만 만날 수 있습니다. 오늘을 소중히 보내세요|TeacherFlow 응원
+나는 열다섯에 학문에 뜻을 두었다|공자, 《논어》
+인(仁)이란 사람을 사랑하는 것이다|공자, 《논어》
+배움에는 미치지 못할 듯이 힘쓰고, 그러고도 잃을까 두려워하라|공자, 《논어》
+일을 잘하려면 먼저 그 도구를 날카롭게 하라|공자, 《논어》
+본성은 서로 비슷하나 습관이 서로를 멀게 한다|공자, 《논어》
+군자는 의로움에 밝고 소인은 이로움에 밝다|공자, 《논어》
+나는 날마다 세 가지로 내 몸을 돌아본다|증자, 《논어》
+군자는 두루 어울리되 편을 가르지 않는다|공자, 《논어》
+군자는 사람의 아름다운 점을 이루어 주고 나쁜 점은 이루어 주지 않는다|공자, 《논어》
+가까이 있는 사람이 기뻐하면 멀리 있는 사람도 찾아온다|공자, 《논어》
+군자는 곤궁함을 견딘다|공자, 《논어》
+아침에 도를 들으면 저녁에 죽어도 좋다|공자, 《논어》
+군자는 자기에게서 구하고 소인은 남에게서 구한다|공자, 《논어》
+지혜로운 사람은 미혹되지 않고, 어진 사람은 근심하지 않고, 용감한 사람은 두려워하지 않는다|공자, 《논어》
+날씨가 추워진 뒤에야 소나무와 잣나무가 늦게 시드는 것을 안다|공자, 《논어》
+널리 배우고 뜻을 두텁게 하며, 간절히 묻고 가까이서 생각하면 어짊이 그 안에 있다|자하, 《논어》
+지나친 것은 모자란 것과 같다|공자, 《논어》
+사람이 도를 넓히는 것이지, 도가 사람을 넓히는 것이 아니다|공자, 《논어》
+군자는 태연하되 교만하지 않고, 소인은 교만하되 태연하지 못하다|공자, 《논어》
+남이 나를 알아주지 않아도 서운해하지 않으면 군자가 아니겠는가|공자, 《논어》
+남이 나를 알아주지 않음을 걱정하지 말고, 내가 남을 알지 못함을 걱정하라|공자, 《논어》
+어진 사람을 보면 같아지기를 생각하고, 어질지 않은 사람을 보면 안으로 자신을 돌아보라|공자, 《논어》
+열 집밖에 안 되는 마을에도 나만큼 성실한 사람은 있겠으나, 나만큼 배우기를 좋아하는 사람은 없을 것이다|공자, 《논어》
+나는 나면서부터 아는 사람이 아니라, 옛것을 좋아하여 부지런히 구한 사람이다|공자, 《논어》
+배우기를 싫어하지 않고, 가르치기를 게을리하지 않는다|공자, 《논어》
+군자는 마음이 평탄하고 넓으며, 소인은 늘 근심에 매여 있다|공자, 《논어》
+선비는 뜻이 넓고 굳세지 않으면 안 된다. 짐이 무겁고 갈 길이 멀기 때문이다|증자, 《논어》
+가는 것이 이 강물과 같구나. 밤낮을 쉬지 않는구나|공자, 《논어》
+삼군의 장수는 빼앗을 수 있어도, 보통 사람의 뜻은 빼앗을 수 없다|공자, 《논어》
+뒤에 오는 사람을 두려워할 만하다|공자, 《논어》
+군자의 덕은 바람이고 소인의 덕은 풀이다. 풀 위에 바람이 불면 풀은 반드시 눕는다|공자, 《논어》
+그 몸이 바르면 명령하지 않아도 행해지고, 그 몸이 바르지 않으면 명령해도 따르지 않는다|공자, 《논어》
+옛날의 배우는 사람은 자신을 위해 배웠다|공자, 《논어》
+아래로 배우고 위로 통달한다|공자, 《논어》
+내가 종일 먹지 않고 밤새 자지 않고 생각해 보았으나 도움이 없었다. 배우는 것만 못하였다|공자, 《논어》
+말은 뜻이 전달되면 그것으로 충분하다|공자, 《논어》
+하늘이 무슨 말을 하던가. 사계절이 운행되고 만물이 자라는데, 하늘이 무슨 말을 하던가|공자, 《논어》
+날마다 몰랐던 것을 알아 가고, 달마다 알던 것을 잊지 않으면 배우기를 좋아한다고 할 만하다|자하, 《논어》
+군자의 허물은 해와 달이 가려지는 것과 같다. 잘못할 때는 모두가 보고, 고치면 모두가 우러러본다|자공, 《논어》
+한 그릇 밥과 한 표주박 물로 좁은 골목에 살면서도 안회는 그 즐거움을 바꾸지 않았다|공자, 《논어》
+의롭지 않은 부귀는 나에게 뜬구름과 같다|공자, 《논어》
+뜻을 세운 이는 마침내 이룬다|《후한서》
+남의 잘못을 보면 앞 수레의 엎어짐을 뒤 수레의 경계로 삼는다|《한서》
+사람이 누구인들 허물이 없겠는가. 허물을 고칠 수 있다면 그보다 큰 선은 없다|《좌전》
+도를 도라고 말하면 그것은 늘 그러한 도가 아니다|노자, 《도덕경》
+말이 많으면 자주 막히니, 마음속의 중심을 지키는 것만 못하다|노자, 《도덕경》
+자신을 뒤에 두면 오히려 앞서게 된다|노자, 《도덕경》
+성인은 함이 없이 일을 처리하고, 말없이 가르친다|노자, 《도덕경》
+아는 사람은 말하지 않고, 말하는 사람은 알지 못한다|노자, 《도덕경》
+큰 소리는 들리지 않고, 큰 모양은 형체가 없다|노자, 《도덕경》
+만족할 줄 알면 욕되지 않고, 멈출 줄 알면 위태롭지 않다|노자, 《도덕경》
+어려운 일은 쉬운 데서 도모하고, 큰일은 작은 데서 이룬다|노자, 《도덕경》
+아름드리 나무도 가느다란 싹에서 자란다|노자, 《도덕경》
+끝날 때에도 처음처럼 신중하면 실패하는 일이 없다|노자, 《도덕경》
+공을 이루고 물러나는 것이 하늘의 도이다|노자, 《도덕경》
+그릇은 비어 있기에 쓸모가 있다|노자, 《도덕경》
+일이 이루어져도 백성들은 모두 "우리가 스스로 했다"고 말한다|노자, 《도덕경》
+발끝으로 서는 사람은 오래 서 있지 못하고, 큰 걸음으로 걷는 사람은 멀리 가지 못한다|노자, 《도덕경》
+착한 사람은 착하지 않은 사람의 스승이고, 착하지 않은 사람은 착한 사람의 거울이다|노자, 《도덕경》
+학문을 하면 날마다 더해지고, 도를 닦으면 날마다 덜어 낸다|노자, 《도덕경》
+나에게는 세 가지 보배가 있다. 자애로움, 검소함, 감히 천하의 앞에 서지 않는 것이다|노자, 《도덕경》
+아는 것을 모른다고 하는 것이 가장 좋고, 모르면서 아는 체하는 것이 병이다|노자, 《도덕경》
+하늘의 도는 다투지 않으면서도 잘 이긴다|노자, 《도덕경》
+참된 말은 꾸미지 않고, 꾸민 말은 참되지 않다|노자, 《도덕경》
+사람은 누구나 남의 불행을 차마 보지 못하는 마음이 있다|맹자
+배움의 길은 다른 것이 아니다. 놓아 버린 마음을 되찾는 것일 뿐이다|맹자
+하늘의 때는 땅의 이로움만 못하고, 땅의 이로움은 사람의 화합만 못하다|맹자
+책을 모두 믿는다면 책이 없는 것만 못하다|맹자
+남을 사랑하는 사람은 남도 늘 그를 사랑한다|맹자
+큰 사람은 어린아이의 마음을 잃지 않은 사람이다|맹자
+우물을 아홉 길 파도 샘에 이르지 못하면 우물을 버린 것과 같다|맹자
+사람은 하지 않는 바가 있은 뒤에야 할 수 있는 바가 있다|맹자
+행하고도 얻지 못하는 일이 있거든, 모두 돌이켜 자기에게서 원인을 찾아라|맹자
+싹이 빨리 자라기를 바라 억지로 뽑아 올리는 것은 이로움이 없을 뿐 아니라 오히려 해친다|맹자
+인(仁)은 사람의 편안한 집이고, 의(義)는 사람의 바른 길이다|맹자
+근심과 어려움 속에서 살아나고, 안락 속에서 죽는다|맹자
+우리의 삶에는 끝이 있으나 앎에는 끝이 없다|장자
+물이 깊게 쌓이지 않으면 큰 배를 띄울 힘이 없다|장자
+오리의 다리는 짧아도 이어 주면 근심이 되고, 학의 다리는 길어도 자르면 슬퍼진다|장자
+물고기를 잡으면 통발은 잊는다|장자
+지극한 사람은 마음 쓰기를 거울처럼 한다. 보내지도 맞이하지도 않고, 비추되 담아 두지 않는다|장자
+흙이 쌓여 산을 이루면 바람과 비가 그곳에서 일어난다|순자, 《권학》
+반걸음씩 쌓지 않으면 천 리에 이르지 못하고, 작은 물줄기가 모이지 않으면 강과 바다를 이루지 못한다|순자, 《권학》
+새기다가 그만두면 썩은 나무도 부러뜨리지 못하나, 멈추지 않고 새기면 쇠와 돌도 뚫을 수 있다|순자, 《권학》
+군자는 널리 배우고 날마다 자신을 돌아본다|순자, 《권학》
+내가 일찍이 종일 생각해 보았으나, 잠깐 배우는 것만 못하였다|순자, 《권학》
+대학의 도는 밝은 덕을 밝히는 데 있고, 백성을 새롭게 하는 데 있으며, 지극한 선에 머무는 데 있다|《대학》
+몸을 닦은 뒤에 집안이 가지런해지고, 집안이 가지런해진 뒤에 나라가 다스려진다|《대학》
+마음이 거기에 있지 않으면 보아도 보이지 않고, 들어도 들리지 않는다|《대학》
+하늘이 명한 것을 성(性)이라 하고, 성을 따르는 것을 도(道)라 하며, 도를 닦는 것을 교(敎)라 한다|《중용》
+군자는 화합하되 휩쓸리지 않는다|《중용》
+정성스러움은 하늘의 도이고, 정성스럽게 하려는 것은 사람의 도이다|《중용》
+남이 한 번에 능하거든 나는 백 번 하고, 남이 열 번에 능하거든 나는 천 번 하라|《중용》
+하늘의 운행은 굳건하니, 군자는 이를 본받아 스스로 쉬지 않고 힘쓴다|《주역》
+땅의 형세는 포용하니, 군자는 덕을 두텁게 하여 만물을 싣는다|《주역》
+궁하면 변하고, 변하면 통하고, 통하면 오래간다|《주역》
+선을 쌓은 집안에는 반드시 남은 경사가 있다|《주역》
+두 사람이 마음을 같이하면 그 날카로움이 쇠도 끊는다|《주역》
+자르듯 갈듯, 쪼듯 닦듯|《시경》
+다른 산의 돌도 옥을 가는 데 쓸 수 있다|《시경》
+처음이 없는 것은 아니나 끝을 잘 맺는 이는 드물다|《시경》
+학이 깊은 못에서 울면 그 소리가 하늘에 들린다|《시경》
+나라는 오직 백성이 근본이니, 근본이 튼튼해야 나라가 평안하다|《서경》
+옛 가르침을 배워야 얻음이 있다|《서경》
+옥은 갈지 않으면 그릇이 되지 못하고, 사람은 배우지 않으면 도를 알지 못한다|《예기》
+배운 뒤에야 부족함을 알고, 가르친 뒤에야 막힘을 안다|《예기》
+훌륭한 가수는 사람들이 그 노래를 잇게 하고, 훌륭한 교사는 사람들이 그 뜻을 잇게 한다|《예기》
+이끌되 끌고 가지 말고, 북돋되 억누르지 말고, 열어 주되 결론까지 가지 말라|《예기》
+때를 놓친 뒤에 배우면 부지런히 해도 이루기 어렵다|《예기》
+복숭아와 자두는 말이 없어도 그 아래에 저절로 길이 생긴다|《사기》
+태산은 흙덩이를 사양하지 않았기에 높아졌고, 강과 바다는 작은 물줄기를 가리지 않았기에 깊어졌다|《사기》
+제비와 참새가 어찌 큰 기러기와 고니의 뜻을 알겠는가|《사기》
+담박하지 않으면 뜻을 밝힐 수 없고, 고요하지 않으면 멀리 이를 수 없다|제갈량, 《계자서》
+배움은 고요해야 하고, 재능은 배움에서 나온다|제갈량, 《계자서》
+일을 꾸미는 것은 사람에게 달려 있고, 이루는 것은 하늘에 달려 있다|《삼국연의》
+적을 알고 나를 알면 백 번 싸워도 위태롭지 않다|손자, 《손자병법》
+자식에게 황금이 가득한 상자를 물려주는 것이 경서 한 권을 가르치는 것만 못하다|《한서》
+배우지 않는 것은 어두운 밤길을 가는 것과 같다|《명심보감》
+젊은 날은 쉬이 늙고 학문은 이루기 어려우니, 한순간의 시간도 가볍게 여기지 마라|《명심보감》
+선을 행하는 사람에게는 하늘이 복으로 갚는다|《명심보감》
+모든 것은 마음이 앞서 이끈다|《법구경》
+세상 모든 것은 오직 마음이 지어낸다|《화엄경》
+내가 너희에게 물려줄 것은 오직 부지런함(勤)과 검소함(儉) 두 글자뿐이다|정약용
+사람마다 쉽게 익혀 날마다 쓰는 데 편안하게 하고자 할 따름이다|세종대왕, 《훈민정음》
+죽고자 하면 살고, 살고자 하면 죽는다|이순신
+신에게는 아직 열두 척의 배가 남아 있습니다|이순신
+낙망은 청년의 죽음이요, 청년의 죽음은 민족의 죽음이다|안창호
+내가 더 멀리 보았다면, 그것은 거인들의 어깨 위에 서 있었기 때문이다|아이작 뉴턴
+좋은 책을 읽는 것은 지난 세기의 가장 훌륭한 사람들과 대화하는 것과 같다|르네 데카르트
+나는 생각한다, 그러므로 존재한다|르네 데카르트
+인간은 생각하는 갈대이다|블레즈 파스칼
+마음에는 이성이 알지 못하는 나름의 이유가 있다|블레즈 파스칼
+나는 무엇을 아는가?|미셸 드 몽테뉴
+독서는 지식의 재료를 마음에 줄 뿐이다. 그것을 내 것으로 만드는 것은 생각이다|존 로크
+감히 알려고 하라|이마누엘 칸트
+인간은 교육을 통해서만 인간이 될 수 있다|이마누엘 칸트
+내 위의 별이 빛나는 하늘과 내 안의 도덕 법칙|이마누엘 칸트
+식물은 가꿈으로써, 인간은 교육으로써 만들어진다|장 자크 루소
+우리는 우리의 정원을 가꾸어야 한다|볼테르, 《캉디드》
+최선은 선의 적이다|볼테르
+우리는 사랑하는 것만을 진정으로 알게 된다|괴테
+자신을 믿어라. 모든 마음은 그 강철 같은 줄에 떨린다|랠프 월도 에머슨
+공중에 성을 지었다면 그 수고는 헛되지 않다. 이제 그 밑에 기초를 놓아라|헨리 데이비드 소로
+나는 천천히 걷는 사람이지만 뒤로 걷는 일은 없다|에이브러햄 링컨
+무지한 채로 자유롭기를 기대하는 나라는, 일찍이 없었고 앞으로도 없을 것을 기대하는 것이다|토머스 제퍼슨
+모범은 다른 사람에게 영향을 주는 중요한 방법이 아니라, 유일한 방법이다|알베르트 슈바이처
+배우기를 멈춘 사람은 스무 살이든 여든 살이든 늙은 것이다|헨리 포드
+계속 갈망하라, 계속 우직하라|스티브 잡스
+당신의 시간은 한정되어 있다. 다른 사람의 삶을 사느라 그 시간을 낭비하지 마라|스티브 잡스
+나는 아직도 배우고 있다|미켈란젤로
+나는 늘 많은 것을 배우면서 늙어 간다|솔론
+나는 인간이다. 인간에 관한 것 중 나와 무관한 것은 없다|테렌티우스
+운명은 용감한 사람을 돕는다|베르길리우스
+건강한 몸에 건강한 정신이 깃든다|유베날리스
+하루도 선 하나를 긋지 않고 보내지 마라|플리니우스
+주사위는 던져졌다|율리우스 카이사르
+같은 강물에 두 번 발을 담글 수 없다|헤라클레이토스
+인간은 본성적으로 알기를 원한다|아리스토텔레스
+덕은 습관에서 생겨난다|아리스토텔레스
+인생에서 가장 위대한 승리는 자기 자신을 이기는 것이다|플라톤
+놀라움은 철학의 시작이다|플라톤
+먼저 네가 어떤 사람이 되고 싶은지 스스로에게 말하라. 그런 다음 해야 할 일을 하라|에픽테토스
+우리가 통제할 수 있는 것과 없는 것을 구별하라|에픽테토스
+아침에 일어나기 싫을 때는 생각하라. 나는 인간으로서 일하기 위해 일어난다|마르쿠스 아우렐리우스
+당신의 영혼은 당신의 생각의 빛깔로 물든다|마르쿠스 아우렐리우스
+어느 항구로 향하는지 모르는 사람에게는 어떤 바람도 순풍이 아니다|세네카
+정원과 도서관이 있다면 필요한 모든 것이 있는 것이다|키케로
+감사는 가장 큰 덕일 뿐 아니라 모든 덕의 어머니이다|키케로
+오늘을 붙잡고, 내일은 되도록 믿지 마라|호라티우스
+천천히 서둘러라|아우구스투스
+우리의 운명은 별에 있지 않고 우리 자신에게 있다|윌리엄 셰익스피어
+미래는 약한 사람에게는 불가능이고, 겁 많은 사람에게는 알 수 없는 것이며, 용감한 사람에게는 기회이다|빅토르 위고
+모두가 세상을 바꾸려 생각하지만, 자신을 바꾸려 생각하는 사람은 없다|레프 톨스토이
+아름다움이 세상을 구원할 것이다|표도르 도스토옙스키
+나를 죽이지 못하는 것은 나를 더 강하게 만든다|프리드리히 니체
+왜 살아야 하는지 아는 사람은 거의 어떤 어려움도 견딜 수 있다|프리드리히 니체
+인생은 뒤를 보며 이해하고 앞을 보며 살아야 한다|쇠렌 키르케고르
+교육의 위대한 목표는 지식이 아니라 행동이다|허버트 스펜서
+교육은 인간이 만든 모든 장치 가운데 가장 위대한 평형 장치이다|호러스 맨
+인류를 위해 어떤 승리를 거두기 전에는 죽는 것을 부끄러워하라|호러스 맨
+위대한 일은 힘이 아니라 끈기로 이루어진다|새뮤얼 존슨
+독서는 사람을 풍요롭게 하고, 대화는 사람을 민첩하게 하며, 글쓰기는 사람을 정확하게 한다|프랜시스 베이컨
+하늘은 스스로 돕는 자를 돕는다|새뮤얼 스마일스, 《자조론》
+나는 잠들었고 삶이 기쁨이라는 꿈을 꾸었다. 깨어 보니 삶은 봉사였다. 봉사했더니 봉사가 기쁨이었다|라빈드라나트 타고르
+가장 높은 교육은 우리에게 정보만 주는 것이 아니라, 우리의 삶을 모든 존재와 조화롭게 하는 것이다|라빈드라나트 타고르
+희망은 본래 있다고도 없다고도 할 수 없다. 땅 위의 길처럼, 걷는 사람이 많아지면 길이 되는 것이다|루쉰
+위대한 일은 작은 일들이 모여 이루어진다|빈센트 반 고흐
+새는 알에서 나오려고 투쟁한다|헤르만 헤세
+가장 중요한 것은 눈에 보이지 않는다|앙투안 드 생텍쥐페리
+삶에는 두려워할 것이 없고, 이해해야 할 것만 있다|마리 퀴리
+나의 강점은 오로지 끈기에 있다|루이 파스퇴르
+어둠은 어둠을 몰아낼 수 없다. 오직 빛만이 그럴 수 있다|마틴 루터 킹 주니어
+용기란 두려움이 없는 것이 아니라 두려움을 이겨 내는 것이다|넬슨 만델라
+세상은 고통으로 가득하지만, 그것을 이겨 내는 일로도 가득하다|헬렌 켈러
+우리는 위대한 일을 할 수는 없습니다. 다만 위대한 사랑으로 작은 일을 할 수 있을 뿐입니다|마더 테레사
+결코, 결코, 결코 포기하지 마라|윈스턴 처칠
+우리가 두려워해야 할 것은 두려움 그 자체뿐이다|프랭클린 D. 루스벨트
+중요한 것은 비평가가 아니라 경기장에 서 있는 사람이다|시어도어 루스벨트
+시경 삼백 편을 한마디로 말하면 '생각에 사악함이 없다'이다|공자, 《논어》
+덕으로 이끌고 예로 다스리면 부끄러움을 알고 스스로 바르게 된다|공자, 《논어》
+옳은 일을 보고도 하지 않는 것은 용기가 없는 것이다|공자, 《논어》
+사람이면서 신의가 없다면 그 쓸 만함을 알 수 없다|공자, 《논어》
+말을 꾸미고 얼굴빛을 좋게 하는 사람 중에는 어진 이가 드물다|공자, 《논어》
+그림 그리는 일은 흰 바탕이 있은 뒤의 일이다|공자, 《논어》
+많이 듣되 의심스러운 것은 비워 두고, 나머지를 조심해서 말하라|공자, 《논어》
+먼저 행하고, 말은 그 뒤에 따르게 하라|공자, 《논어》
+자기가 서고자 하면 남을 세워 주고, 자기가 이루고자 하면 남을 이루게 하라|공자, 《논어》
+군자는 먹는 데 배부름을 구하지 않고, 사는 데 편안함을 구하지 않는다|공자, 《논어》
+힘이 모자란 사람은 도중에 그만두지만, 지금 너는 스스로 선을 긋고 있구나|공자, 《논어》
+군자는 글로써 벗을 모으고, 벗으로써 어짊을 돕는다|증자, 《논어》
+도가 같지 않으면 함께 도모하지 않는다|공자, 《논어》
+정치란 바로잡는 것이다. 그대가 바르게 앞장서면 누가 감히 바르지 않겠는가|공자, 《논어》
+서른에 서고, 마흔에 미혹되지 않고, 쉰에 하늘의 뜻을 알았다|공자, 《논어》
+일흔에는 마음이 하고자 하는 대로 따라도 법도를 넘지 않았다|공자, 《논어》
+스스로를 꾸짖기는 엄하게 하고 남을 꾸짖기는 너그럽게 하면 원망이 멀어진다|공자, 《논어》
+군자는 한 가지 쓰임에만 갇힌 그릇이 아니다|공자, 《논어》
+화를 남에게 옮기지 않고, 같은 잘못을 두 번 되풀이하지 않는다|공자, 《논어》
+어짊이 멀리 있는가. 내가 어질고자 하면 어짊은 곧 이른다|공자, 《논어》
+강과 바다가 온갖 골짜기의 왕이 될 수 있는 것은 아래에 있기를 잘하기 때문이다|노자, 《도덕경》
+천하에 물보다 부드럽고 약한 것이 없으나, 단단하고 강한 것을 이기는 데 물을 앞서는 것이 없다|노자, 《도덕경》
+하늘의 그물은 넓고 성기지만 놓치는 것이 없다|노자, 《도덕경》
+사람이 살아 있을 때는 부드럽고 약하나, 죽으면 단단하고 뻣뻣해진다|노자, 《도덕경》
+굽으면 온전해지고, 휘어지면 펴진다|노자, 《도덕경》
+가장 높은 덕은 골짜기와 같다|노자, 《도덕경》
+일을 하되 자랑하지 않고, 공을 이루어도 그 자리에 머물지 않는다|노자, 《도덕경》
+하늘과 땅이 오래가는 것은 스스로를 위해 살지 않기 때문이다|노자, 《도덕경》
+비움을 지극히 하고, 고요함을 두텁게 지켜라|노자, 《도덕경》
+스스로 해치는 사람과는 함께 말할 수 없고, 스스로 버리는 사람과는 함께 일할 수 없다|맹자
+사람은 누구나 요임금과 순임금이 될 수 있다|맹자
+먼 곳에 가려면 반드시 가까운 곳에서 시작하고, 높은 곳에 오르려면 반드시 낮은 곳에서 시작한다|《중용》
+샘이 마르면 물고기들이 서로 물기를 적셔 주지만, 강과 호수에서 서로를 잊고 사는 것만 못하다|장자
+사람들은 쓸모 있음의 쓸모만 알고, 쓸모없음의 쓸모는 알지 못한다|장자
+군자의 사귐은 물처럼 담담하고, 소인의 사귐은 단술처럼 달다|장자
+실은 푸른 물감에 넣으면 푸르게 되고, 노란 물감에 넣으면 노랗게 된다|묵자
+악이 작다고 해서 저지르지 말고, 선이 작다고 해서 행하지 않으면 안 된다|유비, 《삼국지》
+가득 차면 덜어짐을 부르고, 겸손하면 보탬을 얻는다|《서경》
+지렁이는 날카로운 발톱과 이빨이 없어도 위로 흙을 먹고 아래로 샘물을 마신다. 마음이 한결같기 때문이다|순자, 《권학》
+당신의 행동이 변화를 만든다고 믿고 행동하라. 실제로 그렇다|윌리엄 제임스
+발밑을 보지 말고 별을 올려다보라|스티븐 호킹
+우리는 경험에서 배우는 것이 아니라, 경험을 되돌아보면서 배운다|존 듀이
+참을성과 시간은 힘이나 격정보다 더 큰 일을 해낸다|장 드 라 퐁텐
+진정한 발견의 여행은 새로운 풍경을 찾는 것이 아니라 새로운 눈을 갖는 것이다|마르셀 프루스트
+모든 진정한 삶은 만남이다|마르틴 부버
+질문 그 자체를 사랑하려고 노력하세요|라이너 마리아 릴케
+당신의 아이들은 당신을 통해 왔지만 당신으로부터 온 것은 아니며, 당신 곁에 있으나 당신의 것이 아닙니다|칼릴 지브란
+당신은 활이고, 아이들은 살아 있는 화살처럼 앞으로 쏘아 보내집니다|칼릴 지브란
+교육은 자유의 황금 문을 여는 열쇠이다|조지 워싱턴 카버
+성공은 사람이 도달한 지위가 아니라 그가 이겨 낸 장애물로 가늠해야 한다|부커 T. 워싱턴
+어른을 바로잡는 것보다 아이를 튼튼하게 키우는 것이 더 쉽다|프레더릭 더글러스
+자기 자신이 자기의 주인이다. 자기 말고 누가 주인이겠는가|《법구경》
+세상은 하나의 무대이고 모든 남녀는 배우일 뿐이다|윌리엄 셰익스피어
+우정은 두 몸에 깃든 하나의 영혼이다|아리스토텔레스
+나는 아테네 사람도 그리스 사람도 아닌 세계의 시민이다|소크라테스
+충분한 것이 부족하다고 느끼는 사람에게는 어떤 것도 충분하지 않다|에피쿠로스
+우리는 현실에서보다 상상 속에서 더 자주 괴로워한다|세네카
+훌륭한 사람이 어떤 사람인지 논쟁하며 시간을 허비하지 말고, 스스로 그런 사람이 되어라|마르쿠스 아우렐리우스
+모든 고귀한 것은 드물 뿐 아니라 어렵다|바뤼흐 스피노자
+모든 것에 대해 무언가를 알고, 무언가에 대해서는 모든 것을 알려고 노력하라|토머스 헨리 헉슬리
+한쪽 문이 닫히면 다른 문이 열린다. 그런데 우리는 닫힌 문만 오래 바라보느라 열린 문을 보지 못한다|알렉산더 그레이엄 벨
+우리에게는 인내심이 필요하고, 무엇보다 자신에 대한 믿음이 필요하다|마리 퀴리
+인생은 대담한 모험이거나, 아무것도 아니다|헬렌 켈러
+잘 말하는 것보다 잘 해내는 것이 낫다|벤저민 프랭클린
+자기를 이기고 예(禮)로 돌아가는 것이 어짊이다|공자, 《논어》
+지혜로운 사람은 물을 좋아하고, 어진 사람은 산을 좋아한다|공자, 《논어》
+측은히 여기는 마음은 어짊의 실마리이다|맹자
+잃어버린 시간은 다시 찾을 수 없다|벤저민 프랭클린
+벗이 먼 곳에서 찾아오니 또한 즐겁지 아니한가|공자, 《논어》
+하늘이 내게 재능을 주었으니 반드시 쓰일 곳이 있다|이백
+반드시 정상에 올라 뭇 산의 작음을 한눈에 내려다보리라|두보
 `.trim().split("\n").map((l) => l.split("|"));
     function renderQuote(dateStr) {
       const [y, m, d] = dateStr.split("-").map(Number), n = QUOTES.length;
@@ -2000,22 +2029,53 @@
     function carryOverTodos(fromDate) {
       const d = getDay(currentDateStr()), src = (state.days[fromDate] && state.days[fromDate].todos) || [];
       const have = new Set((d.todos || []).map((x) => x.text));
-      src.filter((x) => !x.done && !have.has(x.text)).forEach((x) => (d.todos = d.todos || []).push({ id: "td_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: x.text, done: false }));
+      src.filter((x) => !x.done && !have.has(x.text)).forEach((x) => (d.todos = d.todos || []).push({ id: "td_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: x.text, due: x.due || "", memo: x.memo || "", done: false }));
       persist(); renderAll();
     }
+    let todoEditId = null;
+    function openTodoForm(id) {
+      const t = id ? (getDay(currentDateStr()).todos || []).find((x) => x.id === id) : null;
+      todoEditId = t ? t.id : null;
+      document.getElementById("todoFormTitle").textContent = t ? "✏️ 업무 수정" : "✅ 업무 추가";
+      document.getElementById("todoTitleInput").value = t ? t.text : document.getElementById("todoInput").value.trim();
+      document.getElementById("todoDueInput").value = t && t.due ? t.due : "";
+      document.getElementById("todoMemoInput").value = t && t.memo ? t.memo : "";
+      document.getElementById("todoDeleteBtn").classList.toggle("hidden", !t);
+      document.getElementById("todoModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("todoTitleInput").focus(), 30);
+    }
+    function closeTodoForm() { document.getElementById("todoModal").classList.add("hidden"); }
+    function setTodoDue(n) { document.getElementById("todoDueInput").value = addDaysISO(currentDateStr(), n); }
+    function saveTodoForm() {
+      const text = document.getElementById("todoTitleInput").value.trim(), due = document.getElementById("todoDueInput").value, memo = document.getElementById("todoMemoInput").value.trim();
+      if (!text) return alert("업무를 입력해 주세요.");
+      const d = getDay(currentDateStr());
+      d.todos = d.todos || [];
+      const t = todoEditId ? d.todos.find((x) => x.id === todoEditId) : null;
+      if (t) { t.text = text; t.due = due; t.memo = memo; }
+      else { d.todos.push({ id: "td_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text, due, memo, done: false }); document.getElementById("todoInput").value = ""; }
+      persist(); closeTodoForm(); renderAll();
+    }
+    function deleteTodoFromForm() { if (todoEditId && confirm("이 업무를 삭제할까요?")) { deleteTodo(todoEditId); closeTodoForm(); } }
+
     function renderTodos(dateStr) {
       const E = escapeHtmlText, day = getDay(dateStr), doneSet = new Set(day.doneIds || []);
       const duties = getDutiesForDate(dateStr).slice().sort((a, b) => toMin(a.start) - toMin(b.start));
       const todos = day.todos || [];
+      const editBtn = (onclick) => `<button type="button" onclick="event.preventDefault();event.stopPropagation();${onclick}" class="shrink-0 w-9 h-9 rounded-full text-base cursor-pointer" style="background:#fff;" aria-label="수정">✏️</button>`;
       const box = (checked, onchange, inner, extra) => `<label class="flex items-center gap-3 p-3 rounded-2xl cursor-pointer" style="${extra}">
         <input type="checkbox" ${checked ? "checked" : ""} onchange="${onchange}" class="w-6 h-6 shrink-0 cursor-pointer" style="accent-color: var(--accent);" />${inner}</label>`;
       let html = duties.map((du) => { const id = `sched_duty_${du.id}`, done = doneSet.has(id);
         return box(done, `toggleDone('${id}')`, `<span class="text-2xl shrink-0">${dutyEmoji(du.type)}</span>
           <span class="flex-1 min-w-0" style="${done ? "opacity:.55;text-decoration:line-through;" : ""}"><span class="font-bold text-[15px]">${E(du.type)}</span>
-          <span class="block text-xs" style="color: var(--text-muted);">⏰ ${du.start} ~ ${du.end}${du.note ? ` · 📍 ${E(du.note)}` : ""}</span></span>`, `background:${typeBg(du.type)};`); }).join("");
-      html += todos.map((t) => box(t.done, `toggleTodo('${t.id}')`, `<span class="flex-1 min-w-0 text-[15px] leading-snug" style="${t.done ? "opacity:.55;text-decoration:line-through;" : ""}">${E(t.text)}</span>
-          <button type="button" onclick="event.preventDefault();deleteTodo('${t.id}')" class="shrink-0 w-8 h-8 rounded-full text-sm font-bold text-rose-700 cursor-pointer" style="background:#fff;" aria-label="삭제">✕</button>`, "background: var(--bg-subtle); border: 1px solid var(--border-soft);")).join("");
-      document.getElementById("todoList").innerHTML = html || `<div class="text-center py-5"><div class="text-4xl mb-1">🐥</div><div class="text-sm" style="color: var(--text-muted);">오늘 등록된 업무가 없어요.<br>위 칸에 적고 Enter를 눌러 추가해 보세요.</div></div>`;
+          <span class="block text-xs" style="color: var(--text-muted);">⏰ ${du.start} ~ ${du.end}${du.note ? ` · 📍 ${E(du.note)}` : ""}</span></span>${editBtn(`openDutyManage();openDutyForm('${du.id}')`)}`, `background:${typeBg(du.type)};`); }).join("");
+      html += todos.map((t) => {
+        const overdue = t.due && t.due < dateStr && !t.done, dueToday = t.due === dateStr && !t.done;
+        const dueChip = t.due ? `<span class="inline-block mt-0.5 mr-1 px-2 py-0.5 rounded-full text-[11px] font-bold" style="background:${overdue ? "#fde2e2" : dueToday ? "#fff1c9" : "#fff"};color:${overdue ? "#b42318" : "var(--text-main)"};">📅 ${fmtMD(t.due)}까지${overdue ? " · 기한 지남" : dueToday ? " · 오늘 마감" : ""}</span>` : "";
+        const memo = t.memo ? `<span class="block text-xs mt-0.5" style="color: var(--text-muted);">📝 ${E(t.memo.length > 60 ? t.memo.slice(0, 60) + "…" : t.memo)}</span>` : "";
+        return box(t.done, `toggleTodo('${t.id}')`, `<span class="flex-1 min-w-0" style="${t.done ? "opacity:.55;text-decoration:line-through;" : ""}"><span class="block text-[15px] leading-snug">${E(t.text)}</span>${dueChip}${memo}</span>${editBtn(`openTodoForm('${t.id}')`)}`, "background: var(--bg-subtle); border: 1px solid var(--border-soft);");
+      }).join("");
+      document.getElementById("todoList").innerHTML = html || `<div class="text-center py-5"><div class="text-4xl mb-1">🐥</div><div class="text-sm" style="color: var(--text-muted);">오늘 등록된 업무가 없어요.<br>위 칸에 적고 Enter, 또는 ＋를 눌러 추가해 보세요.</div></div>`;
       const total = duties.length + todos.length, done = duties.filter((du) => doneSet.has(`sched_duty_${du.id}`)).length + todos.filter((t) => t.done).length;
       document.getElementById("todoCount").textContent = `${done} / ${total} 완료`;
       // 지난 미완료 업무 가져오기 (최근 7일 이내)
@@ -2025,6 +2085,42 @@
         if (left.length) { carry = `<button type="button" onclick="carryOverTodos('${prev}')" class="w-full py-2.5 rounded-2xl text-sm font-bold theme-subtle cursor-pointer">📥 ${fmtMD(prev)}의 미완료 업무 ${left.length}개 가져오기</button>`; break; }
       }
       document.getElementById("todoCarry").innerHTML = carry;
+    }
+
+    // ───────── 수업 시간 학생 명렬 · 수업활동 체크 (5명씩 보이고 옆 스크롤) ─────────
+    const ACTS = [["speak", "🙋", "발표"], ["join", "✅", "참여"], ["hw", "📝", "과제"], ["help", "⚠️", "지도"]];
+    const panelState = {}, stuScrollMem = {};
+    function rosterPanelOpen(item) { return item.id in panelState ? panelState[item.id] : !!item.isNow; }
+    function toggleRosterPanel(id, isNow) { const cur = id in panelState ? panelState[id] : !!isNow; panelState[id] = !cur; renderAll(); }
+    function pruneAtt(r, id) { const a = r.att[id]; if (a && a.s === "P" && !a.n && !(a.a && a.a.length)) delete r.att[id]; }
+    function rosterAtt(slotKey, period, id, s) {
+      const r = getRec({ date: currentDateStr(), cls: classKeyOf(slotKey), period }, true), cur = r.att[id] || { s: "P", n: "" };
+      cur.s = s; r.att[id] = cur; pruneAtt(r, id); saveRoster(); renderAll();
+    }
+    function rosterAct(slotKey, period, id, key) {
+      const r = getRec({ date: currentDateStr(), cls: classKeyOf(slotKey), period }, true), cur = r.att[id] || { s: "P", n: "" };
+      cur.a = cur.a || []; const i = cur.a.indexOf(key); if (i >= 0) cur.a.splice(i, 1); else cur.a.push(key);
+      r.att[id] = cur; pruneAtt(r, id); saveRoster(); renderAll();
+    }
+    function rosterPanelHtml(dateStr, item) {
+      const E = escapeHtmlText, cls = classKeyOf(item.slotKey), list = stuList(cls);
+      const wrap = (inner) => `<div class="mt-1 p-3 rounded-2xl" style="background: rgba(255,255,255,.65); border: 1px solid var(--border-soft);">${inner}</div>`;
+      if (!cls) return wrap(`<div class="text-sm" style="color: var(--text-muted);">학반이 입력되지 않은 수업이에요. 수업 시간표에서 학반을 입력해 주세요.</div>`);
+      if (!list.length) return wrap(`<div class="flex items-center justify-between gap-2 flex-wrap text-sm"><span>👥 <b>${E(cls)}</b> 학생 명단이 아직 없어요.</span><button type="button" onclick="openClassRoster('${encodeURIComponent(cls)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold btn-accent cursor-pointer">명단 등록</button></div>`);
+      const r = getRec({ date: dateStr, cls, period: item.period }), cnt = { L: 0, E: 0, A: 0, O: 0 };
+      list.forEach((st) => { const a = r.att[st.id]; if (a && cnt[a.s] !== undefined) cnt[a.s]++; });
+      const short = { P: "출", L: "지", E: "조", A: "결", O: "인" };
+      const rows = list.map((st, i) => {
+        const a = r.att[st.id] || { s: "P", a: [] }, acts = a.a || [];
+        const stBtns = ST.map(([c, nm]) => `<button type="button" title="${nm}" onclick="rosterAtt('${item.slotKey}', ${item.period}, '${st.id}', '${c}')" class="w-8 h-8 rounded-lg text-xs font-bold border cursor-pointer" style="${a.s === c ? "background:" + (c === "P" ? "#d1fae5" : c === "A" ? "#fecdd3" : "#fde68a") + ";border-color:#c46d49;" : "background:#fff;border-color:var(--border-soft);"}">${short[c]}</button>`).join("");
+        const chips = ACTS.map(([k, ic, nm]) => `<button type="button" onclick="rosterAct('${item.slotKey}', ${item.period}, '${st.id}', '${k}')" class="px-2 h-7 rounded-full text-[11px] font-bold border cursor-pointer whitespace-nowrap" style="${acts.includes(k) ? "background:var(--accent-soft);border-color:#c46d49;" : "background:#fff;border-color:var(--border-soft);"}">${ic} ${nm}</button>`).join("");
+        return `<div class="p-2 rounded-xl mb-1.5" style="background:#fff;border:1px solid var(--border-soft);min-height:4.6rem;">
+          <div class="flex items-center gap-1.5"><span class="w-6 text-xs font-bold text-center shrink-0">${i + 1}</span><span class="flex-1 min-w-0 truncate text-sm font-bold">${E(st.name || "(이름 없음)")}${st.note ? " 📌" : ""}</span><div class="flex gap-1 shrink-0">${stBtns}</div></div>
+          <div class="flex flex-wrap gap-1 mt-1.5 pl-7">${chips}</div></div>`;
+      }).join("");
+      return wrap(`<div class="flex items-center justify-between gap-2 flex-wrap text-xs font-bold mb-2"><span>👥 ${E(cls)} 학생 명렬 · ${list.length}명</span><span style="color: var(--text-muted);">결석 ${cnt.A} · 지각 ${cnt.L} · 조퇴 ${cnt.E} · 인정 ${cnt.O}</span></div>
+        <div class="stuScroll" data-k="${item.id}" onscroll="stuScrollMem[this.dataset.k]=this.scrollTop">${rows}</div>
+        <div class="text-[11px] mt-1.5" style="color: var(--text-muted);">출·지·조·결·인 = 출석·지각·조퇴·결석·인정 (기본은 출석) · 칩을 눌러 수업활동을 기록해요</div>`);
     }
 
     // ───────── 수업 변동 (평소 시간표는 유지, 바뀐 날만 따로 기록) ─────────
@@ -2519,7 +2615,7 @@
     booted = true;
   </script>
 
-  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 7.2) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
+  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 7.3) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
   <script type="module">
     const clean = (o) => JSON.parse(JSON.stringify(o));
     const gateReady = (ok, msg) => window.__gate && window.__gate.ready(ok, msg);
@@ -2564,7 +2660,7 @@
         const { st, dateStr, dayObj } = latest; latest = null;
         try {
           const now = new Date().toISOString();
-          await setDoc(U("planner", "settings"), clean({ version: "7.2", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
+          await setDoc(U("planner", "settings"), clean({ version: "7.3", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
           await setDoc(U("days", dateStr), clean({ ...dayObj, updatedAt: now }), { merge: true });
         } catch (err) { console.warn("저장 오류:", err); }
       }
