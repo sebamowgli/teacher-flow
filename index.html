@@ -9,7 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="TeacherFlow" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="format-detection" content="telephone=no" />
-  <title>TeacherFlow VERSION 7.0 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <title>TeacherFlow VERSION 7.1 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap');
@@ -113,7 +115,7 @@
     <div class="w-full max-w-sm text-center space-y-4 p-8 rounded-3xl bg-white shadow-lg">
       <div class="text-5xl">🍎</div>
       <h1 class="text-xl font-bold">TeacherFlow</h1>
-      <p class="text-xs" style="color:#8a7b6a;">버전 7.0 · 로그인한 나만 볼 수 있어요</p>
+      <p class="text-xs" style="color:#8a7b6a;">버전 7.1 · 로그인한 나만 볼 수 있어요</p>
       <p id="gateMsg" class="text-sm">로그인 상태를 확인하는 중…</p>
       <div id="gateForm" class="hidden space-y-2 text-left">
         <input id="gateEmail" type="email" autocomplete="username" placeholder="이메일" class="w-full p-3 rounded-xl border text-sm" style="border-color:#e2d6c4;" onkeydown="if(event.key==='Enter')document.getElementById('gatePw').focus()" />
@@ -139,18 +141,21 @@
   <!-- 최상단 헤더 (휴대폰에서는 위에 고정) -->
   <header class="sticky top-0 z-30 md:static" style="background: color-mix(in srgb, var(--bg-page) 93%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding-top: env(safe-area-inset-top, 0px);">
     <div class="max-w-5xl mx-auto px-4 pt-3 md:pt-6 pb-2 md:pb-4">
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5">
         <div class="flex items-center gap-2.5 md:gap-3 min-w-0">
           <div style="background: var(--accent-soft); border-color: var(--border-soft);" class="w-9 h-9 md:w-11 md:h-11 rounded-2xl flex items-center justify-center text-xl md:text-2xl border shrink-0">🍎</div>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <h1 class="text-xl md:text-2xl font-bold font-display-theme tracking-tight">TeacherFlow</h1>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">버전 7.0</span>
+            <div class="flex items-center gap-1.5 whitespace-nowrap">
+              <h1 class="text-xl md:text-2xl font-bold font-display-theme tracking-tight whitespace-nowrap">TeacherFlow</h1>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--accent-soft); color: var(--accent);">버전 7.1</span>
             </div>
             <p class="hidden sm:block text-xs" style="color: var(--text-muted);">여유로운 교사의 하루 일과 &amp; 수업 다이어리 🌱</p>
           </div>
         </div>
-        <div id="authBox" class="flex items-center gap-1.5 text-xs shrink-0"></div>
+        <div class="flex items-center justify-between md:justify-end gap-2 min-w-0">
+          <button type="button" id="installBtn" onclick="installApp()" class="hidden shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold theme-subtle cursor-pointer whitespace-nowrap">📲 앱으로 설치</button>
+          <div id="authBox" class="flex items-center justify-end gap-2 min-w-0 ml-auto"></div>
+        </div>
       </div>
 
       <!-- 기능 칩 바 (태블릿·컴퓨터) -->
@@ -1114,8 +1119,8 @@
     function renderAuthBox(email) {
       const b = document.getElementById("authBox"); if (!b) return;
       b.innerHTML = email
-        ? `<span class="px-2.5 py-1.5 rounded-full theme-subtle font-bold">👤 ${escapeHtmlText(email)}</span><button type="button" onclick="logoutClicked()" class="px-3 py-1.5 rounded-full theme-subtle font-bold cursor-pointer">로그아웃</button>`
-        : `<button type="button" onclick="loginClicked()" class="px-3 py-1.5 rounded-full theme-subtle font-bold cursor-pointer">☁️ 로그인</button>`;
+        ? `<span class="truncate text-[11px] sm:text-xs" style="color: var(--text-muted); max-width: 58vw;">👤 ${escapeHtmlText(email)}</span><button type="button" onclick="logoutClicked()" class="shrink-0 px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-bold theme-subtle cursor-pointer whitespace-nowrap">로그아웃</button>`
+        : `<button type="button" onclick="loginClicked()" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold theme-subtle cursor-pointer whitespace-nowrap">☁️ 로그인</button>`;
     }
     function loginClicked() { if (window.__emailLogin) window.__gate.ready(true, "이메일과 비밀번호로 로그인해 주세요."); else alert("현재 환경에서는 로그인을 사용할 수 없어요."); }
     async function gateSubmit() {
@@ -1960,15 +1965,29 @@
       document.getElementById("quoteAuthor").textContent = `- ${q[1]} -`;
     }
 
+    // ───────── 앱으로 설치 (홈 화면에 추가) ─────────
+    let deferredInstall = null;
+    const isStandalone = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    function renderInstallBtn() { const b = document.getElementById("installBtn"); if (b) b.classList.toggle("hidden", isStandalone()); }
+    function installApp() {
+      if (deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.then(() => { deferredInstall = null; }).catch(() => {}); return; }
+      alert("📲 앱으로 설치하는 방법\n\n• 삼성 인터넷: 아래 ≡ 메뉴 → '현재 페이지 추가' → '홈 화면'\n• 크롬(안드로이드): ⋮ 메뉴 → '앱 설치' 또는 '홈 화면에 추가'\n• 아이폰 사파리: 공유 버튼 → '홈 화면에 추가'\n\n설치하면 주소창 없이 앱처럼 전체 화면으로 열려요.");
+    }
     function setupPWA() {
       try {
-        const c = document.createElement("canvas"); c.width = c.height = 512;
-        const x = c.getContext("2d"); x.fillStyle = "#faf3e8"; x.fillRect(0, 0, 512, 512);
-        x.font = "300px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("🍎", 256, 280);
-        const icon = c.toDataURL("image/png");
-        [["apple-touch-icon", icon], ["icon", icon]].forEach(([rel, href]) => { const l = document.createElement("link"); l.rel = rel; l.href = href; document.head.appendChild(l); });
-        const man = { name: "TeacherFlow", short_name: "TeacherFlow", start_url: location.href.split("#")[0], display: "standalone", orientation: "any", background_color: "#faf7f2", theme_color: "#faf7f2", icons: [{ src: icon, sizes: "512x512", type: "image/png" }] };
-        const m = document.createElement("link"); m.rel = "manifest"; m.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(man)); document.head.appendChild(m);
+        window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
+        window.addEventListener("appinstalled", () => { deferredInstall = null; renderInstallBtn(); });
+        renderInstallBtn();
+        const addLink = (rel, href) => { const l = document.createElement("link"); l.rel = rel; l.href = href; document.head.appendChild(l); };
+        // manifest.json 파일이 함께 올라가 있으면 그것을 사용하고, 없으면 임시 설정으로 대신해요
+        fetch("manifest.json", { cache: "no-store" }).then((r) => { if (!r.ok) throw 0; addLink("manifest", "manifest.json"); }).catch(() => {
+          const c = document.createElement("canvas"); c.width = c.height = 512;
+          const x = c.getContext("2d"); x.fillStyle = "#faf3e8"; x.fillRect(0, 0, 512, 512); x.font = "300px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("🍎", 256, 280);
+          const icon = c.toDataURL("image/png");
+          const man = { name: "TeacherFlow", short_name: "TeacherFlow", start_url: location.href.split("#")[0], display: "standalone", background_color: "#faf7f2", theme_color: "#faf7f2", icons: [{ src: icon, sizes: "512x512", type: "image/png" }] };
+          addLink("manifest", "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(man)));
+        });
+        if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
       } catch (e) {}
     }
     function currentDateStr() { return document.getElementById("selectedDate").value || todayISO(); }
@@ -2503,7 +2522,7 @@
     booted = true;
   </script>
 
-  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 7.0) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
+  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 7.1) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
   <script type="module">
     const clean = (o) => JSON.parse(JSON.stringify(o));
     const gateReady = (ok, msg) => window.__gate && window.__gate.ready(ok, msg);
@@ -2548,7 +2567,7 @@
         const { st, dateStr, dayObj } = latest; latest = null;
         try {
           const now = new Date().toISOString();
-          await setDoc(U("planner", "settings"), clean({ version: "7.0", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
+          await setDoc(U("planner", "settings"), clean({ version: "7.1", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
           await setDoc(U("days", dateStr), clean({ ...dayObj, updatedAt: now }), { merge: true });
         } catch (err) { console.warn("저장 오류:", err); }
       }
