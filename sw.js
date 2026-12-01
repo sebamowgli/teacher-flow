@@ -1,6 +1,6 @@
 // TeacherFlow 서비스 워커: 한 번 열어 본 화면은 인터넷이 약해도 열리게 해 줍니다.
 // 항상 인터넷에서 최신 파일을 먼저 받아오고, 실패하면 저장해 둔 파일을 보여줍니다.
-const CACHE = "teacherflow-v8-0";
+const CACHE = "teacherflow-v8-1";
 const PRECACHE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const SKIP_HOSTS = ["firestore.googleapis.com", "identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firebaseio.com"];
 

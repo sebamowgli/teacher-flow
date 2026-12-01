@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
-  <title>TeacherFlow VERSION 8.0 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
+  <title>TeacherFlow VERSION 8.1 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap');
@@ -105,10 +105,8 @@
     /* ── 앱처럼: 하단 탭 바, 터치 반응 ── */
     html, body { overscroll-behavior-y: none; }
     button, select, summary, label { touch-action: manipulation; }
-    .tabbtn { transition: transform .12s ease, background .12s ease; }
-    .tabbtn:active { transform: scale(0.94); background: rgba(196,109,73,.10); }
     @media (max-width: 767px) {
-      body { padding-bottom: calc(5.4rem + env(safe-area-inset-bottom, 0px)); }
+      body { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
       .theme-card { border-radius: 22px; }
     }
   </style>
@@ -120,7 +118,7 @@
     <div class="w-full max-w-sm text-center space-y-4 p-8 rounded-3xl bg-white shadow-lg">
       <img src="icon-192.png" alt="TeacherFlow" class="w-20 h-20 mx-auto rounded-3xl shadow" onerror="this.replaceWith(document.createTextNode('📋'))" />
       <h1 class="text-xl font-bold">TeacherFlow</h1>
-      <p class="text-xs" style="color:#8a7b6a;">버전 8.0 · 로그인한 나만 볼 수 있어요</p>
+      <p class="text-xs" style="color:#8a7b6a;">버전 8.1 · 로그인한 나만 볼 수 있어요</p>
       <p id="gateMsg" class="text-sm">로그인 상태를 확인하는 중…</p>
       <div id="gateForm" class="hidden space-y-2 text-left">
         <input id="gateEmail" type="email" autocomplete="username" placeholder="이메일" class="w-full p-3 rounded-xl border text-sm" style="border-color:#e2d6c4;" onkeydown="if(event.key==='Enter')document.getElementById('gatePw').focus()" />
@@ -132,19 +130,8 @@
     </div>
   </div>
 
-  <div id="alarmBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-xl bg-amber-50 border-2 border-amber-400 text-amber-950 rounded-2xl p-4 shadow-2xl flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <span class="text-2xl">🔔</span>
-      <div>
-        <div id="alarmTitle" class="font-bold text-sm">일정 시작 미리 알림</div>
-        <div id="alarmDesc" class="text-xs text-amber-800 mt-0.5">곧 예정된 일정이 시작됩니다.</div>
-      </div>
-    </div>
-    <button type="button" onclick="dismissAlarmBanner()" class="px-3 py-1.5 rounded-xl bg-amber-200 hover:bg-amber-300 text-xs font-bold cursor-pointer">확인</button>
-  </div>
-
-  <!-- 최상단 헤더 (휴대폰에서는 위에 고정) -->
-  <header class="sticky top-0 z-30 md:static" style="background: color-mix(in srgb, var(--bg-page) 93%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding-top: env(safe-area-inset-top, 0px);">
+  <!-- 최상단 헤더 -->
+  <header style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="max-w-5xl mx-auto px-4 pt-3 md:pt-6 pb-2 md:pb-4">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5">
         <div class="flex items-center gap-2.5 md:gap-3 min-w-0">
@@ -152,7 +139,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 whitespace-nowrap">
               <h1 class="text-xl md:text-2xl font-bold font-display-theme tracking-tight whitespace-nowrap">TeacherFlow</h1>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--accent-soft); color: var(--accent);">버전 8.0</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--accent-soft); color: var(--accent);">버전 8.1</span>
             </div>
             <p class="hidden sm:block text-xs" style="color: var(--text-muted);">여유로운 교사의 하루 일과 &amp; 수업 다이어리 🌱</p>
           </div>
@@ -163,25 +150,15 @@
         </div>
       </div>
 
-      <!-- 기능 칩 바 (태블릿·컴퓨터) -->
-      <div class="hidden md:flex flex-wrap items-center gap-2 mt-4">
-        <button type="button" onclick="openTimetableModal()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer"><span>🗓️</span><span>수업 시간표</span></button>
-        <button type="button" onclick="openChangeModal()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer"><span>🔄</span><span>수업 변동</span></button>
-        <button type="button" onclick="openDutyModal()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer"><span>🎒</span><span>업무(당직근무, 등교, 급식)</span></button>
-        <button type="button" onclick="openRosterManager()" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer"><span>👥</span><span>학급·학생 관리</span></button>
-        <button type="button" onclick="cycleAlarmLead()" id="alarmChipBtn" class="px-3.5 py-2 rounded-full text-xs font-bold theme-card border-accent-hover transition flex items-center gap-1.5 cursor-pointer"><span>🔔</span><span id="alarmLeadLabel">10분 전 알림</span></button>
+      <!-- 기능 메뉴 (휴대폰·태블릿·컴퓨터 모두 위쪽) -->
+      <div class="grid grid-cols-4 gap-2 md:flex md:flex-wrap md:items-center mt-3 md:mt-4">
+        <button type="button" onclick="openTimetableModal()" class="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 px-1 md:px-3.5 py-2 rounded-2xl md:rounded-full text-[11px] md:text-xs font-bold theme-card border-accent-hover transition cursor-pointer"><span class="text-xl md:text-base leading-none">🗓️</span><span class="md:hidden whitespace-nowrap">수업시간표</span><span class="hidden md:inline">수업 시간표</span></button>
+        <button type="button" onclick="openChangeModal()" class="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 px-1 md:px-3.5 py-2 rounded-2xl md:rounded-full text-[11px] md:text-xs font-bold theme-card border-accent-hover transition cursor-pointer"><span class="text-xl md:text-base leading-none">🔄</span><span class="md:hidden whitespace-nowrap">수업변동</span><span class="hidden md:inline">수업 변동</span></button>
+        <button type="button" onclick="openDutyModal()" class="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 px-1 md:px-3.5 py-2 rounded-2xl md:rounded-full text-[11px] md:text-xs font-bold theme-card border-accent-hover transition cursor-pointer"><span class="text-xl md:text-base leading-none">🎒</span><span class="md:hidden whitespace-nowrap">업무</span><span class="hidden md:inline">업무(당직근무, 등교, 급식)</span></button>
+        <button type="button" onclick="openRosterManager()" class="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 px-1 md:px-3.5 py-2 rounded-2xl md:rounded-full text-[11px] md:text-xs font-bold theme-card border-accent-hover transition cursor-pointer"><span class="text-xl md:text-base leading-none">👥</span><span class="md:hidden whitespace-nowrap">학생관리</span><span class="hidden md:inline">학급·학생 관리</span></button>
       </div>
     </div>
   </header>
-
-  <!-- 하단 탭 바 (휴대폰): 한 줄에 5개 -->
-  <nav id="appTabBar" class="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5" style="background: rgba(255,255,255,0.95); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid var(--border-soft); padding-bottom: env(safe-area-inset-bottom, 0px);">
-    <button type="button" onclick="openTimetableModal()" class="tabbtn flex flex-col items-center justify-center gap-0.5 py-2 cursor-pointer"><span class="text-2xl leading-none">🗓️</span><span class="text-[11px] font-bold leading-tight">수업시간표</span></button>
-    <button type="button" onclick="openChangeModal()" class="tabbtn flex flex-col items-center justify-center gap-0.5 py-2 cursor-pointer"><span class="text-2xl leading-none">🔄</span><span class="text-[11px] font-bold leading-tight">수업변동</span></button>
-    <button type="button" onclick="openDutyModal()" class="tabbtn flex flex-col items-center justify-center gap-0.5 py-2 cursor-pointer"><span class="text-2xl leading-none">🎒</span><span class="text-[11px] font-bold leading-tight">업무</span></button>
-    <button type="button" onclick="openRosterManager()" class="tabbtn flex flex-col items-center justify-center gap-0.5 py-2 cursor-pointer"><span class="text-2xl leading-none">👥</span><span class="text-[11px] font-bold leading-tight">학생관리</span></button>
-    <button type="button" onclick="cycleAlarmLead()" class="tabbtn flex flex-col items-center justify-center gap-0.5 py-2 cursor-pointer"><span class="text-2xl leading-none">🔔</span><span class="text-[11px] font-bold leading-tight">정시알림<span id="alarmTabLabel" class="block text-[9px] font-normal text-accent">10분 전</span></span></button>
-  </nav>
 
   <!-- 당일 업무 안내 배너 -->
   <section id="todayDutyBannerWrap" class="max-w-5xl mx-auto px-4 mb-4">
@@ -705,7 +682,6 @@
     };
     const NOCLASS_TYPES = { vacation: ["🏖️", "방학"], flex: ["🌿", "재량휴업일"], trip: ["🚌", "수학여행"], event: ["🏫", "학교 행사"], other: ["📌", "기타"], open: ["✅", "수업하는 날(공휴일 해제)"] };
     const EMOJI_CHOICES = ["🌅", "🚩", "🍽️", "🤝", "🧹", "📘", "🎨", "🏺", "☕", "📋"];
-    const ALARM_STEPS = [0, 5, 10, 15];
 
     let state = {
       theme: "paper",
@@ -721,7 +697,6 @@
       days: {}
     };
     let chosenEmoji = "🌅";
-    let firedAlarms = new Set();
 
     function todayISO() {
       const d = new Date();
@@ -803,21 +778,6 @@
       state.theme = name;
       document.body.setAttribute("data-theme", name);
       persist();
-    }
-
-    function cycleAlarmLead() {
-      const idx = ALARM_STEPS.indexOf(Number(state.alarmLead));
-      const next = ALARM_STEPS[(idx + 1) % ALARM_STEPS.length];
-      state.alarmLead = next;
-      updateAlarmLabel();
-      persist();
-    }
-
-    function updateAlarmLabel() {
-      const lbl = document.getElementById("alarmLeadLabel");
-      lbl.textContent = Number(state.alarmLead) === 0 ? "정시 알림" : `${state.alarmLead}분 전 알림`;
-      const tab = document.getElementById("alarmTabLabel");
-      if (tab) tab.textContent = Number(state.alarmLead) === 0 ? "정시" : `${state.alarmLead}분 전`;
     }
 
     function shiftDate(deltaDays) {
@@ -2767,65 +2727,12 @@
       d.skip = (d.skip || []).concat(date); persist(); renderAll();
     }
 
-    function playChime() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.45);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.16);
-          osc.stop(ctx.currentTime + i * 0.16 + 0.48);
-        });
-      } catch (e) {}
-    }
-
-    function showAlarm(title, desc) {
-      playChime();
-      document.getElementById("alarmTitle").textContent = title;
-      document.getElementById("alarmDesc").textContent = desc;
-      document.getElementById("alarmBanner").classList.remove("hidden");
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification(title, { body: desc });
-      }
-    }
-
-    function dismissAlarmBanner() {
-      document.getElementById("alarmBanner").classList.add("hidden");
-    }
-
-    function testAlarm() {
-      if ("Notification" in window && Notification.permission === "default") {
-        Notification.requestPermission();
-      }
-      showAlarm("🔔 TeacherFlow 미리 알림 테스트", `${state.alarmLead}분 전 알림 차임벨과 배너가 정상 작동합니다!`);
-    }
-
-    function tickClockAndAlarms() {
+    function tickClock() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, "0");
       const mm = String(now.getMinutes()).padStart(2, "0");
       const ss = String(now.getSeconds()).padStart(2, "0");
       document.getElementById("liveClockBadge").innerHTML = `<span class="hidden sm:inline">🕒 </span>${hh}:${mm}<span class="hidden sm:inline">:${ss}</span>`;
-
-      const tStr = todayISO();
-      const nowMin = now.getHours() * 60 + now.getMinutes();
-      buildDayEntries(tStr).forEach((item) => {
-        const trig = toMin(item.start) - Number(state.alarmLead || 0);
-        const key = `${tStr}_${item.id}_${trig}`;
-        if (nowMin === trig && !firedAlarms.has(key)) {
-          firedAlarms.add(key);
-          showAlarm(
-            `🔔 ${state.alarmLead > 0 ? state.alarmLead + "분 전 알림" : "정시 시작"}: ${item.title}`,
-            `${item.start} ~ ${item.end}`
-          );
-        }
-      });
     }
 
     loadSaved();
@@ -2835,11 +2742,10 @@
     photoLoadAll();
     setupPWA();
     document.getElementById("selectedDate").value = todayISO();
-    updateAlarmLabel();
     setTheme(state.theme || "paper");
     renderAll();
-    tickClockAndAlarms();
-    setInterval(tickClockAndAlarms, 1000);
+    tickClock();
+    setInterval(tickClock, 1000);
     setInterval(() => {
       const a = document.activeElement;
       if (a && a.closest && a.closest("#timelineContainer")) return; // 입력 중에는 새로 그리지 않음
@@ -2848,7 +2754,7 @@
     booted = true;
   </script>
 
-  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 8.0) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
+  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 8.1) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
   <script type="module">
     const clean = (o) => JSON.parse(JSON.stringify(o));
     const gateReady = (ok, msg) => window.__gate && window.__gate.ready(ok, msg);
@@ -2893,7 +2799,7 @@
         const { st, dateStr, dayObj } = latest; latest = null;
         try {
           const now = new Date().toISOString();
-          await setDoc(U("planner", "settings"), clean({ version: "8.0", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
+          await setDoc(U("planner", "settings"), clean({ version: "8.1", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
           await setDoc(U("days", dateStr), clean({ ...dayObj, updatedAt: now }), { merge: true });
         } catch (err) { console.warn("저장 오류:", err); }
       }
@@ -2940,7 +2846,7 @@
             } else {
               state = { ...state, days: { ...cloudDays, ...state.days } };
             }
-            migrateDutyNames(); setTheme(state.theme); updateAlarmLabel(); persist(true);
+            migrateDutyNames(); setTheme(state.theme); persist(true);
           }
           // 학생·출결 (동기화를 켠 경우)
           if (roster.sync === true) {
