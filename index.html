@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
-  <title>TeacherFlow VERSION 8.1 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
+  <title>TeacherFlow VERSION 8.2 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap');
@@ -118,7 +118,7 @@
     <div class="w-full max-w-sm text-center space-y-4 p-8 rounded-3xl bg-white shadow-lg">
       <img src="icon-192.png" alt="TeacherFlow" class="w-20 h-20 mx-auto rounded-3xl shadow" onerror="this.replaceWith(document.createTextNode('📋'))" />
       <h1 class="text-xl font-bold">TeacherFlow</h1>
-      <p class="text-xs" style="color:#8a7b6a;">버전 8.1 · 로그인한 나만 볼 수 있어요</p>
+      <p class="text-xs" style="color:#8a7b6a;">버전 8.2 · 로그인한 나만 볼 수 있어요</p>
       <p id="gateMsg" class="text-sm">로그인 상태를 확인하는 중…</p>
       <div id="gateForm" class="hidden space-y-2 text-left">
         <input id="gateEmail" type="email" autocomplete="username" placeholder="이메일" class="w-full p-3 rounded-xl border text-sm" style="border-color:#e2d6c4;" onkeydown="if(event.key==='Enter')document.getElementById('gatePw').focus()" />
@@ -139,7 +139,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 whitespace-nowrap">
               <h1 class="text-xl md:text-2xl font-bold font-display-theme tracking-tight whitespace-nowrap">TeacherFlow</h1>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--accent-soft); color: var(--accent);">버전 8.1</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--accent-soft); color: var(--accent);">버전 8.2</span>
             </div>
             <p class="hidden sm:block text-xs" style="color: var(--text-muted);">여유로운 교사의 하루 일과 &amp; 수업 다이어리 🌱</p>
           </div>
@@ -1029,11 +1029,11 @@
           task: "bg-emerald-100 text-emerald-900"
         };
         const badgeLabel = {
-          class: "📘 고정 수업",
-          duty: "🐣 업무",
-          routine: "🌅 일과 블록",
-          event: "🤝 협의회·행사",
-          task: "🌱 할 일"
+          class: "고정",
+          duty: "업무",
+          routine: "일과",
+          event: "행사",
+          task: "할 일"
         };
 
         const nowD = new Date(), nowM = nowD.getHours() * 60 + nowD.getMinutes(), isTodayView = dateStr === todayISO();
@@ -1060,22 +1060,16 @@
               : "";
 
           row.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleDone('${item.id}')" class="w-4 h-4 cursor-pointer" />
-                <span style="border-color: var(--border-soft);" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white/90 border shrink-0">
-                  ${item.start} ~ ${item.end}
-                </span>
-                <span class="text-xl">${item.emoji}</span>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="font-bold text-sm ${item.done ? "line-through opacity-55" : ""}">${escapeHtmlText(item.title)}</span>
-                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeStyle[item.kind] || badgeStyle.task}">
-                      ${item.changed ? "🔄 변동 수업" : (badgeLabel[item.kind] || "🌱 할 일")}
-                    </span>
-                  </div>
-                  ${item.sub ? `<div style="color: var(--text-muted);" class="text-xs mt-0.5">${escapeHtmlText(item.sub)}</div>` : ""}
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-x-2 gap-y-1 flex-wrap">
+                  <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleDone('${item.id}')" class="w-4 h-4 cursor-pointer shrink-0" />
+                  <span class="font-bold text-[15px] ${item.done ? "line-through opacity-55" : ""}">${escapeHtmlText(item.title)}</span>
+                  <span style="border-color: var(--border-soft);" class="px-2 py-0.5 rounded-lg text-xs font-bold bg-white/90 border whitespace-nowrap">${item.start}~${item.end}</span>
+                  <span class="text-lg leading-none">${item.emoji}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${item.changed ? "bg-amber-100 text-amber-900" : (badgeStyle[item.kind] || badgeStyle.task)}">${item.changed ? "변동" : (badgeLabel[item.kind] || "할 일")}</span>
                 </div>
+                ${item.sub ? `<div style="color: var(--text-muted);" class="text-xs mt-1 pl-6">${escapeHtmlText(item.sub)}</div>` : ""}
               </div>
               <div class="flex items-center gap-1.5">
                 ${
@@ -1168,7 +1162,74 @@
     function mergeCloudRoster(cCls, cRec, cTs) {
       roster.classes = cCls; roster.rec = cRec; roster.ts = cTs; ensureStudentNos(); saveRoster(true);
     }
-    function setRosterSync(on) { roster.sync = !!on; saveRoster(); }
+    // ───────── 두 기기의 학생·출결 내용 합치기 (지워지는 것 없이 더하기) ─────────
+    function joinText(x, y) {
+      x = (x || "").trim(); y = (y || "").trim();
+      if (!x) return y; if (!y || x === y || x.includes(y)) return x; if (y.includes(x)) return y;
+      return x + " / " + y;
+    }
+    function mergeRosterData(a, b) {
+      const out = { classes: {}, rec: {}, idMap: {}, stats: { students: 0, records: 0 } };
+      const keys = new Set([...Object.keys(a.classes || {}), ...Object.keys(b.classes || {})]);
+      keys.forEach((cls) => {
+        const A = ((a.classes || {})[cls] || []).map((x) => ({ ...x, log: (x.log || []).slice() })), B = (b.classes || {})[cls] || [];
+        B.forEach((bs) => {
+          const m = A.find((x) => x.id === bs.id)
+            || A.find((x) => !x.vacant && !bs.vacant && x.name && x.name === bs.name)
+            || A.find((x) => x.no != null && x.no === bs.no && (!x.name || !bs.name));
+          if (m) {
+            m.name = m.name || bs.name; if (m.name) delete m.vacant; else m.vacant = true; if (m.no == null) m.no = bs.no;
+            m.note = joinText(m.note, bs.note);
+            const ids = new Set(m.log.map((l) => l.id)); (bs.log || []).forEach((l) => { if (!ids.has(l.id)) m.log.push(l); });
+            out.idMap[bs.id] = m.id;
+          } else { A.push({ ...bs, log: (bs.log || []).slice() }); out.idMap[bs.id] = bs.id; out.stats.students++; }
+        });
+        out.classes[cls] = A.sort((p, q) => (p.no == null ? 999 : p.no) - (q.no == null ? 999 : q.no));
+      });
+      Object.keys(a.rec || {}).forEach((k) => { out.rec[k] = JSON.parse(JSON.stringify(a.rec[k])); });
+      Object.keys(b.rec || {}).forEach((k) => {
+        const src = JSON.parse(JSON.stringify(b.rec[k])), att = {};
+        Object.keys(src.att || {}).forEach((id) => { att[out.idMap[id] || id] = src.att[id]; });
+        src.att = att;
+        if (!out.rec[k]) { out.rec[k] = src; out.stats.records++; return; }
+        const t = out.rec[k]; t.att = t.att || {};
+        t.prog = joinText(t.prog, src.prog); t.sp = joinText(t.sp, src.sp);
+        Object.keys(att).forEach((id) => {
+          const x = t.att[id], y = att[id];
+          if (!x) { t.att[id] = y; return; }
+          if (x.s === "P" && y.s !== "P") x.s = y.s;
+          x.n = joinText(x.n, y.n); const u = Array.from(new Set([...(x.a || []), ...(y.a || [])])); if (u.length) x.a = u;
+        });
+      });
+      return out;
+    }
+    function mergeRosterFile(file) {
+      if (!file) return;
+      const rd = new FileReader();
+      rd.onload = () => { try {
+        const r = JSON.parse(rd.result); if (!r.classes) throw 0;
+        if (!confirm("이 기기의 학생·출결 내용에 백업 파일의 내용을 합칠까요?\n(지워지는 내용은 없고, 서로 다른 내용만 더해져요)")) return;
+        const m = mergeRosterData({ classes: roster.classes, rec: roster.rec }, { classes: r.classes, rec: r.rec || {} });
+        roster.classes = m.classes; roster.rec = m.rec; ensureStudentNos();
+        Object.entries(r.photos || {}).forEach(([id, url]) => { const nid = m.idMap[id] || id; if (!photoCache[nid]) photoSet(nid, url); });
+        saveRoster(); refreshStudentUI(); renderAll();
+        alert(`합치기를 마쳤어요.\n새로 더해진 학생 ${m.stats.students}명, 출결·메모 기록 ${m.stats.records}건`);
+      } catch (e) { alert("올바른 백업 파일이 아닙니다."); } };
+      rd.readAsText(file);
+    }
+    function refreshStudentUI() { if (sctx && !document.getElementById("studentModal").classList.contains("hidden")) renderStudentModal(); }
+    async function setRosterSync(on) {
+      if (!on) { roster.sync = false; saveRoster(true); refreshStudentUI(); return; }
+      if (!window.__tfCloud || !window.__tfCloud.pullRoster) { alert("먼저 로그인해 주세요. 로그인한 상태에서만 두 기기를 동기화할 수 있어요."); roster.sync = false; refreshStudentUI(); return; }
+      let cloud = null;
+      try { cloud = await window.__tfCloud.pullRoster(); } catch (e) { alert("클라우드 내용을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."); roster.sync = false; refreshStudentUI(); return; }
+      const hasLocal = Object.keys(roster.classes).length > 0, hasCloud = Object.keys(cloud.classes).length > 0;
+      if (hasLocal && hasCloud && !confirm("이 기기와 클라우드에 모두 학생 정보가 있어요.\n두 내용을 합쳐서(지워지는 것 없이) 동기화할까요?")) { roster.sync = false; refreshStudentUI(); return; }
+      if (hasCloud) { const m = mergeRosterData({ classes: roster.classes, rec: roster.rec }, cloud); roster.classes = m.classes; roster.rec = m.rec; ensureStudentNos(); }
+      roster.sync = true; saveRoster(); refreshStudentUI(); renderAll();
+      alert(hasCloud ? "합쳐서 동기화를 켰어요. 다른 기기에서도 같은 방법으로 켜 주세요." : "동기화를 켰어요. 이 기기의 내용이 클라우드에 올라가요.");
+    }
+
     renderAuthBox(null);
 
     // ───────── 학급·학생·출결 (로그인 시 내 계정 클라우드와 동기화) ─────────
@@ -1594,7 +1655,8 @@
               <div class="flex flex-wrap gap-2"><label class="${btn} btn-accent">📂 엑셀 파일 선택<input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importStudentsFile(this.files[0]);this.value=''" /></label>
               <button type="button" onclick="downloadStudentTemplate()" class="${btn} theme-subtle">📄 양식 내려받기</button></div></div>
             <button type="button" onclick="exportRoster()" class="${btn} btn-accent">📥 백업 파일 내려받기 (사진 포함)</button>
-            <label class="${btn} theme-subtle">📤 백업 불러오기<input type="file" accept=".json" class="hidden" onchange="importRoster(this.files[0])" /></label>
+            <label class="${btn} theme-subtle">📤 백업 불러오기 (바꾸기)<input type="file" accept=".json" class="hidden" onchange="importRoster(this.files[0]);this.value=''" /></label>
+            <label class="${btn} btn-accent">🔀 백업 합치기 (다른 기기 내용 더하기)<input type="file" accept=".json" class="hidden" onchange="mergeRosterFile(this.files[0]);this.value=''" /></label>
             <span class="text-[11px]" style="color: var(--text-muted);">기기를 바꾸거나 브라우저 데이터를 지우기 전에 꼭 백업하고, 백업 파일은 구글 드라이브(학교 계정 권장)에 올려 보관하세요.</span>
           </div>`;
         return;
@@ -2754,7 +2816,7 @@
     booted = true;
   </script>
 
-  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 8.1) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
+  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 8.2) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
   <script type="module">
     const clean = (o) => JSON.parse(JSON.stringify(o));
     const gateReady = (ok, msg) => window.__gate && window.__gate.ready(ok, msg);
@@ -2799,7 +2861,7 @@
         const { st, dateStr, dayObj } = latest; latest = null;
         try {
           const now = new Date().toISOString();
-          await setDoc(U("planner", "settings"), clean({ version: "8.1", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
+          await setDoc(U("planner", "settings"), clean({ version: "8.2", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
           await setDoc(U("days", dateStr), clean({ ...dayObj, updatedAt: now }), { merge: true });
         } catch (err) { console.warn("저장 오류:", err); }
       }
@@ -2819,7 +2881,15 @@
       function bindCloud() {
         window.__tfCloud = {
           saveAll: (st, dateStr, dayObj) => { if (!cloudReady) return; latest = { st, dateStr, dayObj: clean(dayObj) }; clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 600); },
-          syncRoster: () => { clearTimeout(rTimer); rTimer = setTimeout(doRosterSync, 800); }
+          syncRoster: () => { clearTimeout(rTimer); rTimer = setTimeout(doRosterSync, 800); },
+          pullRoster: async () => {
+            if (!uid) throw new Error("login");
+            const cs = await getDocs(C("classes")), rs = await getDocs(C("records")), out = { classes: {}, rec: {} };
+            sent = { classes: {}, records: {} };
+            cs.forEach((d) => { const x = d.data(); out.classes[x.cls] = x.students || []; sent.classes[d.id] = JSON.stringify(x); });
+            rs.forEach((d) => { const { key, ...rest } = d.data(); out.rec[key] = rest; sent.records[d.id] = JSON.stringify(d.data()); });
+            return out;
+          }
         };
       }
 
