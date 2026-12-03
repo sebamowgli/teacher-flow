@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
-  <title>TeacherFlow VERSION 8.3 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
+  <title>TeacherFlow VERSION 8.4 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap');
@@ -97,6 +97,11 @@
       input:not(#selectedDate):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
     }
     @media (min-width: 768px) { body { font-size: 16px; } }
+    .tf-pbox { font-size: 13px !important; line-height: 1.25; }
+    .tf-time { font-size: 11px !important; line-height: 1.25; }
+    .tf-cls { font-size: 14.5px !important; line-height: 1.3; }
+    .tf-badge { font-size: 10.5px !important; line-height: 1.25; }
+    .tf-chip { font-size: 11.5px !important; line-height: 1.2; }
     .stuScroll { overflow-y: scroll; max-height: 25.5rem; padding-right: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: auto; scrollbar-color: var(--accent) #eadfce; }
     .stuScroll::-webkit-scrollbar { width: 10px; }
     .stuScroll::-webkit-scrollbar-track { background: #eadfce; border-radius: 8px; }
@@ -118,7 +123,7 @@
     <div class="w-full max-w-sm text-center space-y-4 p-8 rounded-3xl bg-white shadow-lg">
       <img src="icon-192.png" alt="TeacherFlow" class="w-20 h-20 mx-auto rounded-3xl shadow" onerror="this.replaceWith(document.createTextNode('📋'))" />
       <h1 class="text-xl font-bold">TeacherFlow</h1>
-      <p class="text-xs" style="color:#8a7b6a;">버전 8.3 · 로그인한 나만 볼 수 있어요</p>
+      <p class="text-xs" style="color:#8a7b6a;">버전 8.4 · 로그인한 나만 볼 수 있어요</p>
       <p id="gateMsg" class="text-sm">로그인 상태를 확인하는 중…</p>
       <div id="gateForm" class="hidden space-y-2 text-left">
         <input id="gateEmail" type="email" autocomplete="username" placeholder="이메일" class="w-full p-3 rounded-xl border text-sm" style="border-color:#e2d6c4;" onkeydown="if(event.key==='Enter')document.getElementById('gatePw').focus()" />
@@ -142,7 +147,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 whitespace-nowrap">
               <h1 class="text-xl md:text-2xl font-bold font-display-theme tracking-tight whitespace-nowrap">TeacherFlow</h1>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--accent-soft); color: var(--accent);">버전 8.3</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--accent-soft); color: var(--accent);">버전 8.4</span>
             </div>
             <p class="hidden sm:block text-xs" style="color: var(--text-muted);">여유로운 교사의 하루 일과 &amp; 수업 다이어리 🌱</p>
           </div>
@@ -1065,12 +1070,12 @@
               : "";
 
           const E = escapeHtmlText, isClass = item.kind === "class";
-          const badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${item.changed ? "bg-amber-100 text-amber-900" : (badgeStyle[item.kind] || badgeStyle.task)}">${item.changed ? "변동" : (badgeLabel[item.kind] || "할 일")}</span>`;
-          const smallTime = `<span class="text-[11px] font-bold whitespace-nowrap" style="color: var(--text-muted);">${item.start}~${item.end}</span>`;
+          const badge = `<span class="tf-badge px-1.5 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0 ${item.changed ? "bg-amber-100 text-amber-900" : (badgeStyle[item.kind] || badgeStyle.task)}">${item.changed ? "변동" : (badgeLabel[item.kind] || "할 일")}</span>`;
+          const smallTime = `<span class="tf-time font-bold whitespace-nowrap shrink-0" style="color: var(--text-muted);">${item.start}~${item.end}</span>`;
           const check = `<input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleDone('${item.id}')" class="w-4 h-4 cursor-pointer shrink-0" />`;
-          const periodBox = isClass ? `<span class="px-2.5 py-1 rounded-xl text-sm font-extrabold border-2 whitespace-nowrap" style="${item.isNow ? "background:#c46d49;border-color:#c46d49;color:#fff;" : item.changed ? "background:#fef3c7;border-color:#f59e0b;color:#92400e;" : "background:#fff;border-color:#c46d49;color:#c46d49;"}">${item.period}교시</span>` : "";
+          const periodBox = isClass ? `<span class="tf-pbox px-2 py-0.5 rounded-xl font-extrabold border-2 whitespace-nowrap shrink-0" style="${item.isNow ? "background:#c46d49;border-color:#c46d49;color:#fff;" : item.changed ? "background:#fef3c7;border-color:#f59e0b;color:#92400e;" : "background:#fff;border-color:#c46d49;color:#c46d49;"}">${item.period}교시</span>` : "";
           const head = isClass
-            ? `<div class="flex items-center gap-x-2 gap-y-1 flex-wrap">${check}${periodBox}${smallTime}<span class="font-bold text-[15px] ${item.done ? "line-through opacity-55" : ""}">${E(item.subject)}</span>${item.room ? `<span class="font-extrabold text-[15px] text-accent">${E(item.room)}</span>` : ""}${badge}</div>
+            ? `<div class="flex flex-nowrap items-center gap-x-1.5 min-w-0">${check}${periodBox}${smallTime}<span class="tf-cls font-bold min-w-0 truncate ${item.done ? "line-through opacity-55" : ""}">${E(item.subject)}</span>${item.room ? `<span class="tf-cls font-extrabold text-accent shrink-0 whitespace-nowrap">${E(item.room)}</span>` : ""}${badge}</div>
                ${item.changed && item.sub ? `<div style="color: var(--text-muted);" class="text-xs mt-1">${E(item.sub)}</div>` : ""}`
             : `<div class="flex items-center gap-x-2 gap-y-1 flex-wrap">${check}<span class="font-bold text-[15px] ${item.done ? "line-through opacity-55" : ""}">${E(item.title)}</span>${smallTime}<span class="text-lg leading-none">${item.emoji}</span>${badge}</div>
                ${item.sub ? `<div style="color: var(--text-muted);" class="text-xs mt-1 pl-6">${E(item.sub)}</div>` : ""}`;
@@ -1631,10 +1636,10 @@
       const rows = list.map((st) => {
         const a = r.att[st.id] || { s: "P", a: [] }, acts = a.a || [];
         const stBtns = ST.map(([c, nm]) => `<button type="button" title="${nm}" onclick="rosterAtt('${item.slotKey}', ${item.period}, '${st.id}', '${c}')" class="w-7 h-8 rounded-lg text-xs font-bold border cursor-pointer" style="${a.s === c ? "background:" + (c === "P" ? "#d1fae5" : c === "A" ? "#fecdd3" : "#fde68a") + ";border-color:#c46d49;" : "background:#fff;border-color:var(--border-soft);"}">${short[c]}</button>`).join("");
-        const chips = ACTS.map(([k, ic, nm]) => `<button type="button" onclick="rosterAct('${item.slotKey}', ${item.period}, '${st.id}', '${k}')" class="px-2 h-7 rounded-full text-[11px] font-bold border cursor-pointer whitespace-nowrap" style="${acts.includes(k) ? "background:var(--accent-soft);border-color:#c46d49;" : "background:#fff;border-color:var(--border-soft);"}">${ic} ${nm}</button>`).join("");
+        const chips = ACTS.map(([k, ic, nm]) => `<button type="button" onclick="rosterAct('${item.slotKey}', ${item.period}, '${st.id}', '${k}')" class="tf-chip h-7 px-0.5 rounded-full font-bold border cursor-pointer whitespace-nowrap flex items-center justify-center gap-0.5" style="${acts.includes(k) ? "background:var(--accent-soft);border-color:#c46d49;" : "background:#fff;border-color:var(--border-soft);"}"><span>${ic}</span><span>${nm}</span></button>`).join("");
         return `<div class="p-2 rounded-xl mb-1.5" style="background:#fff;border:1px solid var(--border-soft);min-height:4.6rem;">
           <div class="flex items-center gap-1.5"><span class="w-6 text-xs font-bold text-center shrink-0">${st.no}</span>${photoCache[st.id] ? avatarHtml(st.id, 28) : ""}<span class="flex-1 min-w-0 truncate text-sm font-bold">${E(st.name || "(이름 없음)")}${st.note ? " 📌" : ""}</span><div class="flex gap-0.5 shrink-0">${stBtns}</div></div>
-          <div class="flex flex-wrap gap-1 mt-1.5 pl-7">${chips}</div></div>`;
+          <div class="grid grid-cols-4 gap-1 mt-1.5">${chips}</div></div>`;
       }).join("");
       const gaps = all.filter((x) => x.vacant).map((x) => x.no + "번");
       return wrap(`<div class="flex items-center justify-between gap-2 flex-wrap text-xs font-bold mb-2"><span>👥 ${E(cls)} 학생 명렬 · ${list.length}명</span><span style="color: var(--text-muted);">결석 ${cnt.A} · 지각 ${cnt.L} · 조퇴 ${cnt.E} · 인정 ${cnt.O}</span></div>
@@ -2860,7 +2865,7 @@
     booted = true;
   </script>
 
-  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 8.3) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
+  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 8.4) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
   <script type="module">
     const clean = (o) => JSON.parse(JSON.stringify(o));
     const gateReady = (ok, msg) => window.__gate && window.__gate.ready(ok, msg);
@@ -2905,7 +2910,7 @@
         const { st, dateStr, dayObj } = latest; latest = null;
         try {
           const now = new Date().toISOString();
-          await setDoc(U("planner", "settings"), clean({ version: "8.3", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
+          await setDoc(U("planner", "settings"), clean({ version: "8.4", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
           await setDoc(U("days", dateStr), clean({ ...dayObj, updatedAt: now }), { merge: true });
         } catch (err) { console.warn("저장 오류:", err); }
       }
