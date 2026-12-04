@@ -12,28 +12,28 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
-  <title>TeacherFlow VERSION 8.4 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
+  <title>TeacherFlow VERSION 9.0 - 여유로운 교사의 하루 일과 & 수업 다이어리</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap');
 
     :root {
-      --bg-page: #faf7f2;
+      --bg-page: #f6f0e3;
       --bg-card: #ffffff;
-      --bg-subtle: #f2ece4;
-      --bg-hero: #4a3728;
+      --bg-subtle: #efe7d6;
+      --bg-hero: #402a2c;
       --bg-hero-sub: rgba(255, 250, 244, 0.09);
       --text-main: #2b2119;
-      --text-muted: #78695c;
+      --text-muted: #7a685b;
       --text-hero: #fffaf4;
       --text-hero-muted: #dfd2c3;
-      --border-soft: #e6ddd0;
-      --accent: #c46d49;
-      --accent-soft: #fdf0ea;
+      --border-soft: #e4d9c4;
+      --accent: #d4553a;
+      --accent-soft: #fdece6;
       --font-body: 'Noto Sans KR', sans-serif;
       --font-display: 'Noto Serif KR', serif;
       --radius-card: 22px;
-      --shadow-card: 0 10px 28px -8px rgba(74, 55, 40, 0.09);
+      --shadow-card: 0 10px 28px -8px rgba(64, 42, 44, 0.10);
     }
 
 
@@ -102,6 +102,10 @@
     .tf-cls { font-size: 14.5px !important; line-height: 1.3; }
     .tf-badge { font-size: 10.5px !important; line-height: 1.25; }
     .tf-chip { font-size: 11.5px !important; line-height: 1.2; }
+    .hero-pattern { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='150'%20height='150'%20viewBox='0%200%20150%20150'%3E%3Cg%20fill='none'%20stroke='white'%20stroke-opacity='0.075'%20stroke-width='1.4'%3E%3Ccircle%20cx='75'%20cy='75'%20r='9'/%3E%3Cpath%20d='M75%2018v34M75%2098v34M18%2075h34M98%2075h34M35%2035l24%2024M91%2091l24%2024M115%2035L91%2059M59%2091l-24%2024'/%3E%3Cpath%20d='M0%200Q38%2038%200%2075M150%200Q112%2038%20150%2075M0%20150Q38%20112%200%2075M150%20150Q112%20112%20150%2075'/%3E%3C/g%3E%3C/svg%3E"); background-size: 150px 150px; }
+    .tfi { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 15px; flex-shrink: 0; }
+    .tfi svg { width: 30px; height: 30px; display: block; }
+    @media (min-width: 768px) { .tfi { width: 30px; height: 30px; border-radius: 10px; } .tfi svg { width: 21px; height: 21px; } }
     .stuScroll { overflow-y: scroll; max-height: 25.5rem; padding-right: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: auto; scrollbar-color: var(--accent) #eadfce; }
     .stuScroll::-webkit-scrollbar { width: 10px; }
     .stuScroll::-webkit-scrollbar-track { background: #eadfce; border-radius: 8px; }
@@ -119,16 +123,16 @@
 <body class="min-h-screen pb-20" data-theme="paper">
   <!-- 상단 미리 알림 배너 -->
   <!-- 로그인 화면 (로그인한 본인만 사용) -->
-  <div id="loginGate" class="fixed inset-0 z-[100] flex items-center justify-center p-6" style="background:#f7f1e6;">
+  <div id="loginGate" class="fixed inset-0 z-[100] flex items-center justify-center p-6" style="background:#f6f0e3;">
     <div class="w-full max-w-sm text-center space-y-4 p-8 rounded-3xl bg-white shadow-lg">
       <img src="icon-192.png" alt="TeacherFlow" class="w-20 h-20 mx-auto rounded-3xl shadow" onerror="this.replaceWith(document.createTextNode('📋'))" />
       <h1 class="text-xl font-bold">TeacherFlow</h1>
-      <p class="text-xs" style="color:#8a7b6a;">버전 8.4 · 로그인한 나만 볼 수 있어요</p>
+      <p class="text-xs" style="color:#8a7b6a;">버전 9.0 · 로그인한 나만 볼 수 있어요</p>
       <p id="gateMsg" class="text-sm">로그인 상태를 확인하는 중…</p>
       <div id="gateForm" class="hidden space-y-2 text-left">
         <input id="gateEmail" type="email" autocomplete="username" placeholder="이메일" class="w-full p-3 rounded-xl border text-sm" style="border-color:#e2d6c4;" onkeydown="if(event.key==='Enter')document.getElementById('gatePw').focus()" />
         <input id="gatePw" type="password" autocomplete="current-password" placeholder="비밀번호" class="w-full p-3 rounded-xl border text-sm" style="border-color:#e2d6c4;" onkeydown="if(event.key==='Enter')gateSubmit()" />
-        <button type="button" onclick="gateSubmit()" class="w-full py-3 rounded-2xl text-sm font-bold text-white cursor-pointer" style="background:#c46d49;">로그인</button>
+        <button type="button" onclick="gateSubmit()" class="w-full py-3 rounded-2xl text-sm font-bold text-white cursor-pointer" style="background:#d4553a;">로그인</button>
         <button type="button" onclick="gateReset()" class="block mx-auto text-[11px] underline cursor-pointer" style="color:#8a7b6a;">비밀번호 재설정 메일 받기</button>
       </div>
       <button type="button" onclick="useLocalOnly()" class="text-xs underline cursor-pointer" style="color:#8a7b6a;">로그인 없이 이 기기에서만 사용</button>
@@ -147,7 +151,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 whitespace-nowrap">
               <h1 class="text-xl md:text-2xl font-bold font-display-theme tracking-tight whitespace-nowrap">TeacherFlow</h1>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--accent-soft); color: var(--accent);">버전 8.4</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--accent-soft); color: var(--accent);">버전 9.0</span>
             </div>
             <p class="hidden sm:block text-xs" style="color: var(--text-muted);">여유로운 교사의 하루 일과 &amp; 수업 다이어리 🌱</p>
           </div>
@@ -160,10 +164,10 @@
 
       <!-- 기능 메뉴 (휴대폰·태블릿·컴퓨터 모두 위쪽) -->
       <div class="grid grid-cols-4 gap-2 md:flex md:flex-wrap md:items-center mt-3 md:mt-4">
-        <button type="button" onclick="openTimetableModal()" class="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 px-1 md:px-3.5 py-2 rounded-2xl md:rounded-full text-[11px] md:text-xs font-bold theme-card border-accent-hover transition cursor-pointer"><span class="text-xl md:text-base leading-none">🗓️</span><span class="md:hidden whitespace-nowrap">수업시간표</span><span class="hidden md:inline">수업 시간표</span></button>
-        <button type="button" onclick="openChangeModal()" class="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 px-1 md:px-3.5 py-2 rounded-2xl md:rounded-full text-[11px] md:text-xs font-bold theme-card border-accent-hover transition cursor-pointer"><span class="text-xl md:text-base leading-none">🔄</span><span class="md:hidden whitespace-nowrap">수업변동</span><span class="hidden md:inline">수업 변동</span></button>
-        <button type="button" onclick="openDutyModal()" class="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 px-1 md:px-3.5 py-2 rounded-2xl md:rounded-full text-[11px] md:text-xs font-bold theme-card border-accent-hover transition cursor-pointer"><span class="text-xl md:text-base leading-none">🎒</span><span class="md:hidden whitespace-nowrap">업무</span><span class="hidden md:inline">업무(당직근무, 등교, 급식)</span></button>
-        <button type="button" onclick="openRosterManager()" class="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 px-1 md:px-3.5 py-2 rounded-2xl md:rounded-full text-[11px] md:text-xs font-bold theme-card border-accent-hover transition cursor-pointer"><span class="text-xl md:text-base leading-none">👥</span><span class="md:hidden whitespace-nowrap">학생관리</span><span class="hidden md:inline">학급·학생 관리</span></button>
+        <button type="button" onclick="openTimetableModal()" class="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 px-1 md:px-3.5 py-2 rounded-2xl md:rounded-full text-[11px] md:text-xs font-bold theme-card border-accent-hover transition cursor-pointer"><span class="tfi" data-icon="schedule" style="background:#e6ebff;"></span><span class="md:hidden whitespace-nowrap">수업시간표</span><span class="hidden md:inline">수업 시간표</span></button>
+        <button type="button" onclick="openChangeModal()" class="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 px-1 md:px-3.5 py-2 rounded-2xl md:rounded-full text-[11px] md:text-xs font-bold theme-card border-accent-hover transition cursor-pointer"><span class="tfi" data-icon="change" style="background:#eef5cf;"></span><span class="md:hidden whitespace-nowrap">수업변동</span><span class="hidden md:inline">수업 변동</span></button>
+        <button type="button" onclick="openDutyModal()" class="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 px-1 md:px-3.5 py-2 rounded-2xl md:rounded-full text-[11px] md:text-xs font-bold theme-card border-accent-hover transition cursor-pointer"><span class="tfi" data-icon="bag" style="background:#fde6df;"></span><span class="md:hidden whitespace-nowrap">업무</span><span class="hidden md:inline">업무(당직근무, 등교, 급식)</span></button>
+        <button type="button" onclick="openRosterManager()" class="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 px-1 md:px-3.5 py-2 rounded-2xl md:rounded-full text-[11px] md:text-xs font-bold theme-card border-accent-hover transition cursor-pointer"><span class="tfi" data-icon="students" style="background:#fbefc9;"></span><span class="md:hidden whitespace-nowrap">학생관리</span><span class="hidden md:inline">학급·학생 관리</span></button>
       </div>
     </div>
   </header>
@@ -182,7 +186,7 @@
 
   <!-- 메인 히어로 브리핑 카드 -->
   <section class="max-w-5xl mx-auto px-4 mb-6">
-    <div style="background: var(--bg-hero); color: var(--text-hero); border-radius: 28px;" class="p-4 sm:p-6 md:p-7 shadow-xl">
+    <div style="background-color: var(--bg-hero); color: var(--text-hero); border-radius: 28px;" class="hero-pattern p-4 sm:p-6 md:p-7 shadow-xl">
       <div class="flex flex-nowrap items-center justify-between gap-1.5 sm:gap-3 mb-4">
         <div style="background: var(--bg-hero-sub); border-color: rgba(255,255,255,0.14);" class="inline-flex shrink-0 items-center gap-0.5 sm:gap-2 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-full border text-xs sm:text-sm">
           <button type="button" onclick="shiftDate(-1)" class="px-1 sm:px-1.5 hover:opacity-75 cursor-pointer">◀</button>
@@ -211,7 +215,7 @@
         <div class="flex items-center gap-3">
           <span id="progressPercentText" class="text-2xl sm:text-3xl font-bold font-display-theme shrink-0">0%</span>
           <div class="flex-1 h-2.5 rounded-full bg-white/15 overflow-hidden">
-            <div id="progressBarFill" style="width: 0%; background: var(--accent);" class="h-full rounded-full transition-all duration-300"></div>
+            <div id="progressBarFill" style="width: 0%; background: linear-gradient(90deg, #b9d25c, #dcea90);" class="h-full rounded-full transition-all duration-300"></div>
           </div>
           <span class="text-xs shrink-0 hidden sm:inline" style="color: var(--text-hero-muted);">달성 ☀️</span>
         </div>
@@ -970,6 +974,7 @@
         entries.push({
           id,
           dutyId: du.id,
+          dutyType: du.type,
           repeat: !!du.weekdays,
           kind: "duty",
           emoji,
@@ -997,7 +1002,7 @@
       const duties = getDutiesForDate(dateStr).slice().sort((a, b) => toMin(a.start) - toMin(b.start));
       textEl.innerHTML = duties.length
         ? duties.map((d) => `<div class="flex items-center gap-3 p-3 rounded-2xl" style="background:${typeBg(d.type)};">
-            <span class="w-10 h-10 rounded-full flex items-center justify-center text-2xl shrink-0" style="background: rgba(255,255,255,.75);">${dutyEmoji(d.type)}</span>
+            <span class="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style="background: rgba(255,255,255,.8);">${dutyIcon(d.type, 28)}</span>
             <div class="min-w-0"><div class="font-bold text-base leading-tight">${E(d.type)}</div>
               <div class="text-sm font-bold" style="color: var(--text-muted);">⏰ ${d.start} ~ ${d.end}</div>
               ${d.note ? `<div class="text-sm font-bold text-accent">📍 ${E(d.note)}</div>` : ""}</div></div>`).join("")
@@ -1073,11 +1078,11 @@
           const badge = `<span class="tf-badge px-1.5 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0 ${item.changed ? "bg-amber-100 text-amber-900" : (badgeStyle[item.kind] || badgeStyle.task)}">${item.changed ? "변동" : (badgeLabel[item.kind] || "할 일")}</span>`;
           const smallTime = `<span class="tf-time font-bold whitespace-nowrap shrink-0" style="color: var(--text-muted);">${item.start}~${item.end}</span>`;
           const check = `<input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleDone('${item.id}')" class="w-4 h-4 cursor-pointer shrink-0" />`;
-          const periodBox = isClass ? `<span class="tf-pbox px-2 py-0.5 rounded-xl font-extrabold border-2 whitespace-nowrap shrink-0" style="${item.isNow ? "background:#c46d49;border-color:#c46d49;color:#fff;" : item.changed ? "background:#fef3c7;border-color:#f59e0b;color:#92400e;" : "background:#fff;border-color:#c46d49;color:#c46d49;"}">${item.period}교시</span>` : "";
+          const periodBox = isClass ? `<span class="tf-pbox px-2 py-0.5 rounded-xl font-extrabold border-2 whitespace-nowrap shrink-0" style="${item.isNow ? "background:#d4553a;border-color:#d4553a;color:#fff;" : item.changed ? "background:#fef3c7;border-color:#f59e0b;color:#92400e;" : "background:#fff;border-color:#d4553a;color:#d4553a;"}">${item.period}교시</span>` : "";
           const head = isClass
             ? `<div class="flex flex-nowrap items-center gap-x-1.5 min-w-0">${check}${periodBox}${smallTime}<span class="tf-cls font-bold min-w-0 truncate ${item.done ? "line-through opacity-55" : ""}">${E(item.subject)}</span>${item.room ? `<span class="tf-cls font-extrabold text-accent shrink-0 whitespace-nowrap">${E(item.room)}</span>` : ""}${badge}</div>
                ${item.changed && item.sub ? `<div style="color: var(--text-muted);" class="text-xs mt-1">${E(item.sub)}</div>` : ""}`
-            : `<div class="flex items-center gap-x-2 gap-y-1 flex-wrap">${check}<span class="font-bold text-[15px] ${item.done ? "line-through opacity-55" : ""}">${E(item.title)}</span>${smallTime}<span class="text-lg leading-none">${item.emoji}</span>${badge}</div>
+            : `<div class="flex items-center gap-x-2 gap-y-1 flex-wrap">${check}<span class="font-bold text-[15px] ${item.done ? "line-through opacity-55" : ""}">${E(item.title)}</span>${smallTime}${item.kind === "duty" ? dutyIcon(item.dutyType, 24) : `<span class="text-lg leading-none">${item.emoji}</span>`}${badge}</div>
                ${item.sub ? `<div style="color: var(--text-muted);" class="text-xs mt-1 pl-6">${E(item.sub)}</div>` : ""}`;
           const btnStyle = 'style="border-color: var(--border-soft);" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white/90 border hover:opacity-80 cursor-pointer"';
           const classActions = `<div class="flex flex-wrap items-center gap-1.5">
@@ -1525,7 +1530,7 @@
       gp.faces.forEach((f, i) => {
         const s = f.size * k, bx = f.cx * k - s / 2, by = f.cy * k - s / 2;
         x.strokeStyle = "#ffd36e"; x.strokeRect(bx, by, s, s);
-        x.fillStyle = "#c46d49"; x.fillRect(bx, by - 20, 26, 20); x.fillStyle = "#fff"; x.fillText(String(i + 1), bx + 5, by - 5);
+        x.fillStyle = "#d4553a"; x.fillRect(bx, by - 20, 26, 20); x.fillStyle = "#fff"; x.fillText(String(i + 1), bx + 5, by - 5);
       });
     }
     function gpCanvasClick(e) {
@@ -1536,7 +1541,7 @@
     }
     function gpToggleManual() {
       gp.manual = !gp.manual;
-      document.getElementById("gpManualBtn").style.background = gp.manual ? "#c46d49" : ""; document.getElementById("gpManualBtn").style.color = gp.manual ? "#fff" : "";
+      document.getElementById("gpManualBtn").style.background = gp.manual ? "#d4553a" : ""; document.getElementById("gpManualBtn").style.color = gp.manual ? "#fff" : "";
       gpStatus(gp.manual ? "👆 얼굴을 번호 순서대로 한 명씩 눌러 주세요. 크기는 아래 슬라이더로 조절해요." : "직접 찍기를 껐어요.");
     }
     function gpUndo() { gp.faces.pop(); gpDraw(); gpReview(); }
@@ -1635,8 +1640,8 @@
       const short = { P: "출", L: "지", E: "조", A: "결", O: "인" };
       const rows = list.map((st) => {
         const a = r.att[st.id] || { s: "P", a: [] }, acts = a.a || [];
-        const stBtns = ST.map(([c, nm]) => `<button type="button" title="${nm}" onclick="rosterAtt('${item.slotKey}', ${item.period}, '${st.id}', '${c}')" class="w-7 h-8 rounded-lg text-xs font-bold border cursor-pointer" style="${a.s === c ? "background:" + (c === "P" ? "#d1fae5" : c === "A" ? "#fecdd3" : "#fde68a") + ";border-color:#c46d49;" : "background:#fff;border-color:var(--border-soft);"}">${short[c]}</button>`).join("");
-        const chips = ACTS.map(([k, ic, nm]) => `<button type="button" onclick="rosterAct('${item.slotKey}', ${item.period}, '${st.id}', '${k}')" class="tf-chip h-7 px-0.5 rounded-full font-bold border cursor-pointer whitespace-nowrap flex items-center justify-center gap-0.5" style="${acts.includes(k) ? "background:var(--accent-soft);border-color:#c46d49;" : "background:#fff;border-color:var(--border-soft);"}"><span>${ic}</span><span>${nm}</span></button>`).join("");
+        const stBtns = ST.map(([c, nm]) => `<button type="button" title="${nm}" onclick="rosterAtt('${item.slotKey}', ${item.period}, '${st.id}', '${c}')" class="w-7 h-8 rounded-lg text-xs font-bold border cursor-pointer" style="${a.s === c ? "background:" + (c === "P" ? "#d1fae5" : c === "A" ? "#fecdd3" : "#fde68a") + ";border-color:#d4553a;" : "background:#fff;border-color:var(--border-soft);"}">${short[c]}</button>`).join("");
+        const chips = ACTS.map(([k, ic, nm]) => `<button type="button" onclick="rosterAct('${item.slotKey}', ${item.period}, '${st.id}', '${k}')" class="tf-chip h-7 px-0.5 rounded-full font-bold border cursor-pointer whitespace-nowrap flex items-center justify-center gap-0.5" style="${acts.includes(k) ? "background:var(--accent-soft);border-color:#d4553a;" : "background:#fff;border-color:var(--border-soft);"}"><span>${ic}</span><span>${nm}</span></button>`).join("");
         return `<div class="p-2 rounded-xl mb-1.5" style="background:#fff;border:1px solid var(--border-soft);min-height:4.6rem;">
           <div class="flex items-center gap-1.5"><span class="w-6 text-xs font-bold text-center shrink-0">${st.no}</span>${photoCache[st.id] ? avatarHtml(st.id, 28) : ""}<span class="flex-1 min-w-0 truncate text-sm font-bold">${E(st.name || "(이름 없음)")}${st.note ? " 📌" : ""}</span><div class="flex gap-0.5 shrink-0">${stBtns}</div></div>
           <div class="grid grid-cols-4 gap-1 mt-1.5">${chips}</div></div>`;
@@ -1874,7 +1879,7 @@
     }
     function setNcType(t) { ncType = t; renderNoClassForm(); }
     function renderNoClassForm() {
-      const on = "background:#c46d49;color:#fff;border-color:#c46d49;", off = "background:#fff;border-color:var(--border-soft);";
+      const on = "background:#d4553a;color:#fff;border-color:#d4553a;", off = "background:#fff;border-color:var(--border-soft);";
       document.getElementById("ncTypes").innerHTML = Object.keys(NOCLASS_TYPES).map((k) => `<button type="button" onclick="setNcType('${k}')" class="py-2 px-1 rounded-xl text-xs font-bold border cursor-pointer" style="${ncType === k ? on : off}">${NOCLASS_TYPES[k][0]} ${NOCLASS_TYPES[k][1]}</button>`).join("");
     }
     function saveNoClass() {
@@ -2316,6 +2321,17 @@
       document.addEventListener("touchcancel", () => { pulling = false; hide(); }, { passive: true });
     }
 
+    // ───────── 플랫 일러스트 아이콘 ─────────
+    const TF_ICONS = {"schedule": "<svg viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'><rect x='6' y='9' width='36' height='33' rx='8' fill='#fff' stroke='#402a2c' stroke-width='2.4'/><path d='M6 17a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v4H6z' fill='#d4553a'/><rect x='14' y='4.5' width='4.6' height='9' rx='2.3' fill='#402a2c'/><rect x='29.4' y='4.5' width='4.6' height='9' rx='2.3' fill='#402a2c'/><rect x='12' y='26' width='7' height='6' rx='2' fill='#8da2f2'/><rect x='21' y='26' width='7' height='6' rx='2' fill='#f0c04f'/><rect x='30' y='26' width='7' height='6' rx='2' fill='#b9d25c'/><rect x='12' y='34' width='7' height='5' rx='2' fill='#f0c04f'/><rect x='21' y='34' width='7' height='5' rx='2' fill='#8da2f2'/></svg>", "change": "<svg viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'><rect x='5' y='5' width='38' height='38' rx='12' fill='#fff' stroke='#402a2c' stroke-width='2.4'/><path d='M13 19h19' stroke='#8da2f2' stroke-width='5' stroke-linecap='round'/><path d='M27 12l8 7-8 7' fill='none' stroke='#8da2f2' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/><path d='M35 31H16' stroke='#d4553a' stroke-width='5' stroke-linecap='round'/><path d='M21 24l-8 7 8 7' fill='none' stroke='#d4553a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/></svg>", "bag": "<svg viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'><path d='M17 12a7 7 0 0 1 14 0' fill='none' stroke='#402a2c' stroke-width='3' stroke-linecap='round'/><rect x='9' y='12' width='30' height='31' rx='11' fill='#d4553a'/><path d='M9 25h30v-3a10 10 0 0 0-10-10H19A10 10 0 0 0 9 22z' fill='#e87a62'/><rect x='16' y='30' width='16' height='10' rx='3.5' fill='#f0c04f'/><rect x='20.5' y='23.5' width='7' height='4.5' rx='2.2' fill='#402a2c'/><rect x='4' y='24' width='4.5' height='13' rx='2.2' fill='#b83f28'/><rect x='39.5' y='24' width='4.5' height='13' rx='2.2' fill='#b83f28'/></svg>", "students": "<svg viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'><path d='M24 43c.4-7 5.4-11 10.6-11S44 36 44 43z' fill='#b9d25c'/><circle cx='34' cy='22' r='7.6' fill='#f2b9a0'/><path d='M26.2 21.5a7.8 7.8 0 0 1 15.6 0c-2.6-3.4-5.2-4.2-7.8-4.2s-5.2.8-7.8 4.2z' fill='#402a2c'/><path d='M4 43c0-8 6.5-12.5 14-12.5S32 35 32 43z' fill='#8da2f2'/><circle cx='18' cy='19.5' r='9.4' fill='#f6c9b4'/><path d='M8.6 18.8a9.4 9.4 0 0 1 18.8 0c-3-4.4-6.2-5.6-9.4-5.6s-6.4 1.2-9.4 5.6z' fill='#402a2c'/><path d='M13.8 22.6q4.2 3.8 8.4 0' fill='none' stroke='#402a2c' stroke-width='1.8' stroke-linecap='round'/><circle cx='12.6' cy='22' r='1.6' fill='#ef8f7b' opacity='.7'/><circle cx='23.4' cy='22' r='1.6' fill='#ef8f7b' opacity='.7'/></svg>", "bowl": "<svg viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'><path d='M9 15q-1-5 2-7M16 14q-1-5 2-7M23 15q-1-5 2-7' fill='none' stroke='#b9c3cc' stroke-width='2.2' stroke-linecap='round'/><path d='M5 26h38c0 10-8 17-19 17S5 36 5 26z' fill='#d4553a'/><path d='M8 26c0-8 7-13 16-13s16 5 16 13z' fill='#fffaf0'/><path d='M14 21c3-3 6-4 9-4' fill='none' stroke='#e9dfc9' stroke-width='2' stroke-linecap='round'/><path d='M30 4l8 17' stroke='#402a2c' stroke-width='2.6' stroke-linecap='round'/><path d='M35 3l7 16' stroke='#402a2c' stroke-width='2.6' stroke-linecap='round'/><rect x='13' y='38' width='22' height='3' rx='1.5' fill='#f0c04f'/></svg>", "moon": "<svg viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'><circle cx='24' cy='24' r='20' fill='#3f4b8f'/><path d='M30.5 10.5a14 14 0 1 0 7.5 22 11 11 0 0 1-7.5-22z' fill='#f6d36b'/><path d='M13 12l1.4 3 3.2.4-2.4 2.2.7 3.2L13 19.200 10.100 20.800l.7-3.200L8.400 15.400 11.600 15z' fill='#fff' transform='translate(2 -1) scale(.9)'/><circle cx='36' cy='13' r='1.6' fill='#fff'/><circle cx='39' cy='22' r='1.2' fill='#fff' opacity='.8'/></svg>"};
+    function renderIcons() { document.querySelectorAll("[data-icon]").forEach((el) => { if (!el.innerHTML) el.innerHTML = TF_ICONS[el.dataset.icon] || ""; }); }
+    // 등교맞이=가방, 급식지도=밥그릇, 당직근무=달 그림. 그 밖의 업무는 고른 이모티콘을 그대로 써요.
+    function dutyIcon(name, size) {
+      name = name || ""; size = size || 28;
+      const key = name.includes("등교") ? "bag" : name.includes("급식") ? "bowl" : name.includes("당직") ? "moon" : "";
+      if (key) return `<span class="inline-flex shrink-0" style="width:${size}px;height:${size}px;">${TF_ICONS[key].replace("<svg ", `<svg width="${size}" height="${size}" `)}</span>`;
+      return `<span class="inline-flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.78)}px;line-height:1;">${dutyEmoji(name)}</span>`;
+    }
+
     // ───────── 앱으로 설치 (홈 화면에 추가) ─────────
     let deferredInstall = null;
     const isStandalone = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
@@ -2387,7 +2403,7 @@
       const box = (checked, onchange, inner, extra) => `<label class="flex items-center gap-3 p-3 rounded-2xl cursor-pointer" style="${extra}">
         <input type="checkbox" ${checked ? "checked" : ""} onchange="${onchange}" class="w-6 h-6 shrink-0 cursor-pointer" style="accent-color: var(--accent);" />${inner}</label>`;
       let html = duties.map((du) => { const id = `sched_duty_${du.id}`, done = doneSet.has(id);
-        return box(done, `toggleDone('${id}')`, `<span class="text-2xl shrink-0">${dutyEmoji(du.type)}</span>
+        return box(done, `toggleDone('${id}')`, `<span class="shrink-0">${dutyIcon(du.type, 32)}</span>
           <span class="flex-1 min-w-0" style="${done ? "opacity:.55;text-decoration:line-through;" : ""}"><span class="font-bold text-[15px]">${E(du.type)}</span>
           <span class="block text-xs" style="color: var(--text-muted);">⏰ ${du.start} ~ ${du.end}${du.note ? ` · 📍 ${E(du.note)}` : ""}</span></span>${editBtn(`openDutyManage();openDutyForm('${du.id}')`)}`, `background:${typeBg(du.type)};`); }).join("");
       html += todos.map((t) => {
@@ -2458,7 +2474,7 @@
       document.getElementById("chgSubject").value = e ? e.subject : ""; document.getElementById("chgRoom").value = e ? e.room : "";
     }
     function renderChangeForm() {
-      const on = "background:#c46d49;color:#fff;border-color:#c46d49;", off = "background:#fff;border-color:var(--border-soft);";
+      const on = "background:#d4553a;color:#fff;border-color:#d4553a;", off = "background:#fff;border-color:var(--border-soft);";
       const k = chgForm.kind, d1 = document.getElementById("chgDate").value, d2 = document.getElementById("chgDate2").value;
       document.getElementById("chgKinds").innerHTML = CHG_KINDS.map(([id, ic, nm]) => `<button type="button" onclick="setChgKind('${id}')" class="py-2 rounded-xl text-xs font-bold border cursor-pointer" style="${k === id ? on : off}">${ic} ${nm}</button>`).join("");
       document.getElementById("chgLabelA").textContent = k === "add" ? "수업을 넣을 날짜·교시" : k === "move" ? "바뀌는 수업 (원래 날짜·교시)" : "해당 날짜·교시";
@@ -2614,13 +2630,13 @@
                  ${cell.room ? `<div class="text-[10px] sm:text-sm font-bold leading-tight break-words">${E(cell.subject)}</div>` : ""}
                  ${memo ? `<div class="hidden sm:block text-[11px] text-accent mt-1 truncate">✏️ ${E(memo)}</div>` : ""}`
               : `<div style="color: var(--text-muted);" class="text-xs pt-1 sm:pt-0"><span class="sm:hidden">＋</span><span class="hidden sm:inline">+ 등록</span></div>`;
-            html += `<td onclick="editTimetableSlot('${d}', ${p.period})" style="border-color: var(--border-soft);${has ? " background: rgba(196,109,73,.09);" : ""}" class="p-1 sm:p-2.5 border text-center align-middle overflow-hidden h-14 sm:h-16 cursor-pointer hover:bg-amber-50/70 transition">${content}</td>`;
+            html += `<td onclick="editTimetableSlot('${d}', ${p.period})" style="border-color: var(--border-soft);${has ? " background: rgba(212,85,58,.09);" : ""}" class="p-1 sm:p-2.5 border text-center align-middle overflow-hidden h-14 sm:h-16 cursor-pointer hover:bg-amber-50/70 transition">${content}</td>`;
             return;
           }
           const eff = effectiveClassAt(dt, p.period), ch = changeAt(dt, p.period), off = noClassInfo(dt);
           let content = "", bg = off ? " background: rgba(0,0,0,.04);" : "";
           if (eff) {
-            bg = eff.change ? " background: rgba(245,158,11,.20);" : " background: rgba(196,109,73,.09);";
+            bg = eff.change ? " background: rgba(245,158,11,.20);" : " background: rgba(212,85,58,.09);";
             content = `<div class="font-extrabold text-sm sm:text-xl leading-tight break-words text-accent">${eff.change ? "🔄 " : ""}${E(eff.room || eff.subject)}</div>
               ${eff.room ? `<div class="text-[10px] sm:text-sm font-bold leading-tight break-words">${E(eff.subject)}</div>` : ""}`;
           } else if (ch && ch.kind === "cancel") {
@@ -2637,7 +2653,7 @@
     const sameClass = (c, o) => c && o && c.subject === o.subject && (c.room || "") === (o.room || "");
 
     function pillStyle(on, other) {
-      return on ? "background:#c46d49;color:#fff;border-color:#c46d49;"
+      return on ? "background:#d4553a;color:#fff;border-color:#d4553a;"
         : other ? "background:#f3ebdd;color:#a89a86;border-style:dashed;border-color:#d8c9b2;"
         : "background:#fff;border-color:var(--border-soft);";
     }
@@ -2717,7 +2733,7 @@
       const repeat = all.filter((d) => d.weekdays);
       const single = all.filter((d) => !d.weekdays).sort((a, b) => a.date.localeCompare(b.date) || toMin(a.start) - toMin(b.start));
       const row = (d) => `<div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 p-3 rounded-2xl" style="background:${typeBg(d.type)};">
-          <span class="w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center text-2xl shrink-0">${dutyEmoji(d.type)}</span>
+          <span class="w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center shrink-0">${dutyIcon(d.type, 28)}</span>
           <div class="flex-1 min-w-[150px]"><div class="font-bold text-sm">${E(d.type)}${d.note ? ` <span class="text-accent">· ${E(d.note)}</span>` : ""}</div>
             <div class="text-xs" style="color: var(--text-muted);">${E(dutyWhen(d))} · ⏰ ${d.start}~${d.end}</div></div>
           ${dutyEdit ? `<button type="button" onclick="openDutyForm('${d.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white border cursor-pointer" style="border-color: var(--border-soft);">✏️ 수정</button><button type="button" onclick="deleteDuty('${d.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold text-rose-700 bg-white border cursor-pointer" style="border-color: var(--border-soft);">삭제</button>` : ""}
@@ -2773,14 +2789,14 @@
     function removeDutyDate(v) { dutyForm.dates = dutyForm.dates.filter((x) => x !== v); renderDutyForm(); }
     function toggleDutyDay(d) { if (dutyForm.days.has(d)) dutyForm.days.delete(d); else dutyForm.days.add(d); renderDutyForm(); }
     function renderDutyForm() {
-      const E = escapeHtmlText, on = "background:#c46d49;color:#fff;border-color:#c46d49;", off = "background:#fff;border-color:var(--border-soft);";
+      const E = escapeHtmlText, on = "background:#d4553a;color:#fff;border-color:#d4553a;", off = "background:#fff;border-color:var(--border-soft);";
       const isRep = dutyForm.mode === "repeat", types = dutyTypes();
       document.getElementById("dutyTypeCards").innerHTML = types.map((t, i) => {
         const sel = !dutyForm.isNew && dutyForm.type === t.name, custom = !DEFAULT_DUTY_TYPES.some((x) => x.id === t.id);
-        return `<div class="relative"><button type="button" onclick="pickDutyType('${t.id}')" class="w-full p-3 rounded-2xl border-2 text-center cursor-pointer" style="background:${typeBg(t.name)};border-color:${sel ? "#c46d49" : "transparent"};">
-          <div class="text-3xl">${t.emoji}</div><div class="text-sm font-bold">${E(t.name)}</div><div class="text-[10px]" style="color: var(--text-muted);">⏰ ${t.start}~${t.end}</div></button>
+        return `<div class="relative"><button type="button" onclick="pickDutyType('${t.id}')" class="w-full p-3 rounded-2xl border-2 text-center cursor-pointer" style="background:${typeBg(t.name)};border-color:${sel ? "#d4553a" : "transparent"};">
+          <div class="flex justify-center">${(/등교|급식|당직/.test(t.name)) ? dutyIcon(t.name, 38) : `<span class="text-3xl leading-none">${t.emoji}</span>`}</div><div class="text-sm font-bold">${E(t.name)}</div><div class="text-[10px]" style="color: var(--text-muted);">⏰ ${t.start}~${t.end}</div></button>
           ${custom ? `<button type="button" onclick="deleteDutyType('${t.id}')" title="업무 종류 삭제" class="absolute top-1 right-1.5 text-[11px] text-rose-700 cursor-pointer">✕</button>` : ""}</div>`;
-      }).join("") + `<button type="button" onclick="startNewDutyType()" class="p-3 rounded-2xl border-2 border-dashed text-center cursor-pointer" style="background:#fff;border-color:${dutyForm.isNew ? "#c46d49" : "#d8c9b2"};"><div class="text-3xl">➕</div><div class="text-sm font-bold">추가</div><div class="text-[10px]" style="color: var(--text-muted);">새 업무 만들기</div></button>`;
+      }).join("") + `<button type="button" onclick="startNewDutyType()" class="p-3 rounded-2xl border-2 border-dashed text-center cursor-pointer" style="background:#fff;border-color:${dutyForm.isNew ? "#d4553a" : "#d8c9b2"};"><div class="text-3xl">➕</div><div class="text-sm font-bold">추가</div><div class="text-[10px]" style="color: var(--text-muted);">새 업무 만들기</div></button>`;
       document.getElementById("dutyNewTypeBox").classList.toggle("hidden", !dutyForm.isNew);
       document.getElementById("dutyEmojiPicks").innerHTML = CUTE_EMOJIS.map((e) => `<button type="button" onclick="pickNewEmoji('${e}')" class="w-9 h-9 rounded-xl text-xl border cursor-pointer" style="${dutyForm.emoji === e ? on.replace("color:#fff;", "") : off}">${e}</button>`).join("");
       document.getElementById("dutyModeDate").setAttribute("style", isRep ? off : on);
@@ -2851,6 +2867,7 @@
     migrateDutyNames();
     photoLoadAll();
     setupPWA();
+    renderIcons();
     setupPullToRefresh();
     document.getElementById("selectedDate").value = todayISO();
     setTheme(state.theme || "paper");
@@ -2865,7 +2882,7 @@
     booted = true;
   </script>
 
-  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 8.4) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
+  <!-- Firebase 로그인 + 클라우드 동기화 (VERSION 9.0) : 데이터는 users/{내 uid}/ 아래에만 저장 -->
   <script type="module">
     const clean = (o) => JSON.parse(JSON.stringify(o));
     const gateReady = (ok, msg) => window.__gate && window.__gate.ready(ok, msg);
@@ -2910,7 +2927,7 @@
         const { st, dateStr, dayObj } = latest; latest = null;
         try {
           const now = new Date().toISOString();
-          await setDoc(U("planner", "settings"), clean({ version: "8.4", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
+          await setDoc(U("planner", "settings"), clean({ version: "9.0", theme: st.theme, alarmLead: st.alarmLead, periods: st.periods, routineBlocks: st.routineBlocks, timetable: st.timetable, classMemos: st.classMemos, scheduledDuties: st.scheduledDuties, dutyTypes: st.dutyTypes, classChanges: st.classChanges, noClassDays: st.noClassDays, stateUpdatedAt: st.updatedAt || now, updatedAt: now }), { merge: true });
           await setDoc(U("days", dateStr), clean({ ...dayObj, updatedAt: now }), { merge: true });
         } catch (err) { console.warn("저장 오류:", err); }
       }
